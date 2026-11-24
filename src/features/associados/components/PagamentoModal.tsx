@@ -42,7 +42,7 @@ export default function PagamentoModal({
     formState: { errors },
   } = useForm<PagamentoFormValues>({
     mode: "onTouched",
-    defaultValues: { valor: restante },
+    defaultValues: { valor: 0 },
   });
 
   const onSubmit: SubmitHandler<PagamentoFormValues> = async (values) => {
