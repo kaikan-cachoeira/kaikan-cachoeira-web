@@ -112,18 +112,20 @@ export default function AnuidadesModal({
                   <div className={styles.actions}>
                     <Botao
                       variant="secondary"
-                      size="compact"
                       iconLeft="edit"
                       aria-label={`Editar anuidade ${configuracao.ano}`}
                       onClick={() => onEditar(configuracao)}
-                    />
+                    >
+                      Editar
+                    </Botao>
                     <Botao
-                      variant="secondary"
-                      size="compact"
+                      variant="danger"
                       iconLeft="trash"
                       aria-label={`Excluir anuidade ${configuracao.ano}`}
                       onClick={() => setConfiguracaoExcluir(configuracao)}
-                    />
+                    >
+                      Excluir
+                    </Botao>
                   </div>
                 </li>
               ))}
