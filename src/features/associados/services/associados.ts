@@ -75,8 +75,8 @@ export async function listarAssociados(
     params: {
       q: params.search || undefined,
       page: Math.max(0, (params.page || 1) - 1),
-      size: params.pageSize || 6,
-      ano: params.ano,
+      size: params.pageSize || 10,
+      ano: params.ano || new Date().getFullYear(),
       tipo: params.tipo,
       status: params.status,
       idadeMin: params.idadeMin,
