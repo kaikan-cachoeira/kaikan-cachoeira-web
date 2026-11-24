@@ -30,7 +30,7 @@ export async function listarConfiguracoesAnuidade(): Promise<
   ConfiguracaoAnuidade[]
 > {
   const { data } = await api.get<ConfiguracaoAnuidadeApi[]>(
-    "/anuidades/configuracoes",
+    "/config-anuidades",
   );
   return data
     .map(paraConfiguracaoAnuidade)
@@ -41,7 +41,7 @@ export async function criarConfiguracaoAnuidade(
   payload: SalvarConfiguracaoAnuidadePayload,
 ): Promise<ConfiguracaoAnuidade> {
   const { data } = await api.post<ConfiguracaoAnuidadeApi>(
-    "/anuidades/configuracoes",
+    "/config-anuidades",
     payload,
   );
   return paraConfiguracaoAnuidade(data);
@@ -52,14 +52,14 @@ export async function atualizarConfiguracaoAnuidade(
   payload: SalvarConfiguracaoAnuidadePayload,
 ): Promise<ConfiguracaoAnuidade> {
   const { data } = await api.put<ConfiguracaoAnuidadeApi>(
-    `/anuidades/configuracoes/${id}`,
+    `/config-anuidades/${id}`,
     payload,
   );
   return paraConfiguracaoAnuidade(data);
 }
 
 export async function excluirConfiguracaoAnuidade(id: number): Promise<void> {
-  await api.delete(`/anuidades/configuracoes/${id}`);
+  await api.delete(`/config-anuidades/${id}`);
 }
 
 export async function listarPagamentosAnuidade(
