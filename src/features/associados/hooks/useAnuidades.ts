@@ -96,7 +96,15 @@ export function usePagamentoAnuidadeMutations() {
   });
 
   const excluirPagamento = useMutation({
-    mutationFn: (id: number) => excluirPagamentoAnuidade(id),
+    mutationFn: (
+        {
+          associadoId,
+          pagamentoId
+        }: {
+          associadoId: number,
+          pagamentoId: number
+        }
+    ) => excluirPagamentoAnuidade(associadoId, pagamentoId),
     onSuccess: invalidarConsultas,
   });
 

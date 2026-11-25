@@ -77,14 +77,17 @@ export async function registrarPagamentoAnuidade(
   payload: RegistrarPagamentoPayload,
 ): Promise<PagamentoAnuidade> {
   const { data } = await api.post<PagamentoAnuidade>(
-    "/anuidades/pagamentos",
-    payload,
+     `/associados/${payload.associadoId}/pagamentos`,
+      {
+        confAnuidadeId: payload.configuracaoId,
+        valor: payload.valor
+      },
   );
   return data;
 }
 
-export async function excluirPagamentoAnuidade(id: number): Promise<void> {
-  await api.delete(`/anuidades/pagamentos/${id}`);
+export async function excluirPagamentoAnuidade(associadoId: number, pagamentoId: number): Promise<void> {
+  await api.delete(`/associados/${associadoId}/pagamentos/${pagamentoId}`);
 }
 
 export async function alterarIsencaoAnuidade(

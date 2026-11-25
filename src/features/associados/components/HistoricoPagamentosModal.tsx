@@ -80,7 +80,7 @@ export default function HistoricoPagamentosModal({
   async function confirmarExclusao() {
     if (!pagamentoParaExcluir) return;
     try {
-      await excluirPagamento.mutateAsync(pagamentoParaExcluir.id);
+      await excluirPagamento.mutateAsync({associadoId: associado.id, pagamentoId: pagamentoParaExcluir.id});
       setPagamentoParaExcluir(null);
       addToast("Pagamento excluído.");
     } catch (error) {
