@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SubmitHandler } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { type Usuario, useAutenticacao } from "@/features/auth";
@@ -8,6 +8,7 @@ import {
   alterarSenha,
   atualizarEmailUsuario,
   atualizarNomeUsuario,
+  obterPerfil,
 } from "../services/perfil";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -39,7 +40,7 @@ function obterIniciais(nome: string) {
 }
 
 export function usePerfil() {
-  const { usuario } = useAutenticacao();
+  const { usuario, atualizarUsuario } = useAutenticacao();
   const { addToast } = useToast();
 
   const dadosIniciais: Usuario = {
@@ -50,6 +51,7 @@ export function usePerfil() {
   };
 
   const [dados, setDados] = useState<Usuario>(dadosIniciais);
+  const versaoPerfilLocal = useRef(0);
   const [salvandoNome, setSalvandoNome] = useState(false);
   const [salvandoEmail, setSalvandoEmail] = useState(false);
   const [salvandoSenha, setSalvandoSenha] = useState(false);
@@ -89,6 +91,36 @@ export function usePerfil() {
     },
   });
 
+  useEffect(() => {
+    let ativo = true;
+    const versaoInicial = versaoPerfilLocal.current;
+
+    async function carregarPerfil() {
+      try {
+        const perfil = await obterPerfil();
+        if (!ativo || versaoPerfilLocal.current !== versaoInicial) return;
+
+        setDados(perfil);
+        resetNome({ nome: perfil.nome });
+        resetEmail({ email: perfil.email });
+        atualizarUsuario(perfil);
+      } catch (error) {
+        if (!ativo) return;
+
+        addToast(
+          mensagemErro(error, "Não foi possível carregar seu perfil."),
+          "error",
+        );
+      }
+    }
+
+    void carregarPerfil();
+
+    return () => {
+      ativo = false;
+    };
+  }, [addToast, atualizarUsuario, resetEmail, resetNome]);
+
   function handleCancelarNome() {
     resetNome({ nome: dados.nome });
   }
@@ -101,7 +133,9 @@ export function usePerfil() {
     try {
       setSalvandoNome(true);
       await atualizarNomeUsuario({ nome: values.nome });
+      versaoPerfilLocal.current += 1;
       setDados((atual) => ({ ...atual, nome: values.nome }));
+      atualizarUsuario({ nome: values.nome });
       resetNome({ nome: values.nome });
       addToast("Seu nome foi atualizado com sucesso.");
     } catch (error) {
