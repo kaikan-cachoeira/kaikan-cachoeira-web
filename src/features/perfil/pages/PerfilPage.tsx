@@ -24,6 +24,7 @@ export default function PerfilPage() {
     camposSenha,
     errosSenha,
     enviarSenha,
+    senhaAlterada,
     salvandoSenha,
   } = usePerfil();
 
@@ -121,44 +122,48 @@ export default function PerfilPage() {
           title="Alterar senha"
           subtitle="Informe a senha atual e escolha uma nova senha para a sua conta."
         >
-          <div className={styles.formGrid}>
-            <Entrada
-              id="perfil-senha-atual"
-              label="Senha atual"
-              type="password"
-              autoComplete="current-password"
-              required
-              className={styles.fullWidth}
-              error={errosSenha.senhaAtual?.message}
-              {...camposSenha.senhaAtual}
-            />
-            <Entrada
-              id="perfil-nova-senha"
-              label="Nova senha"
-              type="password"
-              autoComplete="new-password"
-              required
-              hint="Use pelo menos 8 caracteres."
-              error={errosSenha.novaSenha?.message}
-              {...camposSenha.novaSenha}
-            />
-            <Entrada
-              id="perfil-confirmar-senha"
-              label="Confirmar nova senha"
-              type="password"
-              autoComplete="new-password"
-              required
-              error={errosSenha.confirmarSenha?.message}
-              {...camposSenha.confirmarSenha}
-            />
+          <div className={styles.campoEditavel}>
+            <div className={styles.formGrid}>
+              <Entrada
+                id="perfil-senha-atual"
+                label="Senha atual"
+                type="password"
+                autoComplete="current-password"
+                required
+                className={styles.fullWidth}
+                error={errosSenha.senhaAtual?.message}
+                {...camposSenha.senhaAtual}
+              />
+              <Entrada
+                id="perfil-nova-senha"
+                label="Nova senha"
+                type="password"
+                autoComplete="new-password"
+                required
+                hint="Use pelo menos 8 caracteres."
+                error={errosSenha.novaSenha?.message}
+                {...camposSenha.novaSenha}
+              />
+              <Entrada
+                id="perfil-confirmar-senha"
+                label="Confirmar nova senha"
+                type="password"
+                autoComplete="new-password"
+                required
+                error={errosSenha.confirmarSenha?.message}
+                {...camposSenha.confirmarSenha}
+              />
+            </div>
+
+            {senhaAlterada ? (
+              <div className={styles.actions}>
+                <Botao type="submit" iconLeft="check" loading={salvandoSenha}>
+                  Salvar senha
+                </Botao>
+              </div>
+            ) : null}
           </div>
         </SecaoCard>
-
-        <div className={styles.actions}>
-          <Botao type="submit" iconLeft="check" loading={salvandoSenha}>
-            Salvar senha
-          </Botao>
-        </div>
       </form>
     </div>
   );

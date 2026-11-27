@@ -79,7 +79,7 @@ export function usePerfil() {
     handleSubmit: handleSubmitSenha,
     reset: resetSenha,
     getValues: getSenhaValues,
-    formState: { errors: errosSenha },
+    formState: { errors: errosSenha, dirtyFields: camposSenhaAlterados },
   } = useForm<SenhaForm>({
     mode: "onTouched",
     defaultValues: {
@@ -202,6 +202,7 @@ export function usePerfil() {
     camposSenha,
     errosSenha,
     enviarSenha: handleSubmitSenha(onSubmitSenha),
+    senhaAlterada: Boolean(camposSenhaAlterados.novaSenha),
     salvandoSenha,
   };
 }
