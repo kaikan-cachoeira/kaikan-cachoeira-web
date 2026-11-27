@@ -2,9 +2,23 @@ import { useState } from "react";
 import type { SubmitHandler } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { type Usuario, useAutenticacao } from "@/features/auth";
+import { mensagemErro } from "@/shared/api/erros";
 import { useToast } from "@/shared/components/Toast/ToastProvider";
+import {
+  alterarSenha,
+  atualizarEmailUsuario,
+  atualizarNomeUsuario,
+} from "../services/perfil";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+interface NomeForm {
+  nome: string;
+}
+
+interface EmailForm {
+  email: string;
+}
 
 interface SenhaForm {
   senhaAtual: string;
@@ -36,16 +50,28 @@ export function usePerfil() {
   };
 
   const [dados, setDados] = useState<Usuario>(dadosIniciais);
-  const [editando, setEditando] = useState(false);
+  const [salvandoNome, setSalvandoNome] = useState(false);
+  const [salvandoEmail, setSalvandoEmail] = useState(false);
+  const [salvandoSenha, setSalvandoSenha] = useState(false);
 
   const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors: errosPerfil },
-  } = useForm<Usuario>({
+    register: registerNome,
+    handleSubmit: handleSubmitNome,
+    reset: resetNome,
+    formState: { errors: errosNome, isDirty: nomeAlterado },
+  } = useForm<NomeForm>({
     mode: "onTouched",
-    defaultValues: dadosIniciais,
+    defaultValues: { nome: dadosIniciais.nome },
+  });
+
+  const {
+    register: registerEmail,
+    handleSubmit: handleSubmitEmail,
+    reset: resetEmail,
+    formState: { errors: errosEmail, isDirty: emailAlterado },
+  } = useForm<EmailForm>({
+    mode: "onTouched",
+    defaultValues: { email: dadosIniciais.email },
   });
 
   const {
@@ -63,32 +89,75 @@ export function usePerfil() {
     },
   });
 
-  function handleEditar() {
-    reset(dados);
-    setEditando(true);
+  function handleCancelarNome() {
+    resetNome({ nome: dados.nome });
   }
 
-  function handleCancelar() {
-    reset(dados);
-    setEditando(false);
+  function handleCancelarEmail() {
+    resetEmail({ email: dados.email });
   }
 
-  const onSubmit: SubmitHandler<Usuario> = (values) => {
-    setDados(values);
-    setEditando(false);
-    addToast("Seus dados foram atualizados com sucesso.");
+  const onSubmitNome: SubmitHandler<NomeForm> = async (values) => {
+    try {
+      setSalvandoNome(true);
+      await atualizarNomeUsuario({ nome: values.nome });
+      setDados((atual) => ({ ...atual, nome: values.nome }));
+      resetNome({ nome: values.nome });
+      addToast("Seu nome foi atualizado com sucesso.");
+    } catch (error) {
+      addToast(
+        mensagemErro(error, "Não foi possível atualizar o nome."),
+        "error",
+      );
+    } finally {
+      setSalvandoNome(false);
+    }
   };
 
-  const onSubmitSenha: SubmitHandler<SenhaForm> = () => {
-    resetSenha();
-    addToast("Sua senha foi alterada com sucesso.");
+  const onSubmitEmail: SubmitHandler<EmailForm> = async (values) => {
+    try {
+      setSalvandoEmail(true);
+      await atualizarEmailUsuario({ email: values.email });
+      // setDados((atual) => ({ ...atual, email: values.email }));
+      resetEmail({ email: values.email });
+      addToast("Foi enviado um e-mail de confirmação ao novo e-mail.");
+    } catch (error) {
+      addToast(
+        mensagemErro(error, "Não foi possível atualizar o e-mail."),
+        "error",
+      );
+    } finally {
+      setSalvandoEmail(false);
+    }
   };
 
-  const camposPerfil = {
-    nome: register("nome", {
-      required: "Informe o nome completo.",
+  const onSubmitSenha: SubmitHandler<SenhaForm> = async (values) => {
+    try {
+      setSalvandoSenha(true);
+      await alterarSenha({
+        senhaAtual: values.senhaAtual,
+        novaSenha: values.novaSenha,
+      });
+      resetSenha();
+      addToast("Sua senha foi alterada com sucesso.");
+    } catch (error) {
+      addToast(
+        mensagemErro(error, "Não foi possível alterar a senha."),
+        "error",
+      );
+    } finally {
+      setSalvandoSenha(false);
+    }
+  };
+
+  const camposNome = {
+    nome: registerNome("nome", {
+      required: "Informe o nome de usuário.",
     }),
-    email: register("email", {
+  };
+
+  const camposEmail = {
+    email: registerEmail("email", {
       required: "Informe o e-mail.",
       pattern: {
         value: EMAIL_REGEX,
@@ -117,16 +186,22 @@ export function usePerfil() {
 
   return {
     dados,
-    editando,
     iniciais: obterIniciais(dados.nome),
-    somenteLeitura: !editando,
-    camposPerfil,
-    errosPerfil,
-    enviarPerfil: handleSubmit(onSubmit),
+    nomeAlterado,
+    salvandoNome,
+    camposNome,
+    errosNome,
+    enviarNome: handleSubmitNome(onSubmitNome),
+    handleCancelarNome,
+    emailAlterado,
+    salvandoEmail,
+    camposEmail,
+    errosEmail,
+    enviarEmail: handleSubmitEmail(onSubmitEmail),
+    handleCancelarEmail,
     camposSenha,
     errosSenha,
     enviarSenha: handleSubmitSenha(onSubmitSenha),
-    handleEditar,
-    handleCancelar,
+    salvandoSenha,
   };
 }

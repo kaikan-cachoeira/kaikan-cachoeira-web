@@ -8,20 +8,24 @@ import styles from "./PerfilPage.module.css";
 export default function PerfilPage() {
   const {
     dados,
-    editando,
     iniciais,
-    somenteLeitura,
-    camposPerfil,
-    errosPerfil,
-    enviarPerfil,
+    nomeAlterado,
+    salvandoNome,
+    camposNome,
+    errosNome,
+    enviarNome,
+    handleCancelarNome,
+    emailAlterado,
+    salvandoEmail,
+    camposEmail,
+    errosEmail,
+    enviarEmail,
+    handleCancelarEmail,
     camposSenha,
     errosSenha,
     enviarSenha,
-    handleEditar,
-    handleCancelar,
+    salvandoSenha,
   } = usePerfil();
-
-  const readonlyClass = somenteLeitura ? styles.readonlyInput : "";
 
   return (
     <div className={styles.stack}>
@@ -44,65 +48,69 @@ export default function PerfilPage() {
         </div>
       </Card>
 
-      <form className={styles.form} onSubmit={enviarPerfil} noValidate>
-        <SecaoCard
-          title="Informações pessoais"
-          subtitle="Seus dados básicos de identificação e contato."
-          action={
-            !editando ? (
-              <Botao
-                variant="secondary"
-                iconLeft="edit"
-                onClick={handleEditar}
-              >
-                Editar perfil
-              </Botao>
-            ) : undefined
-          }
-        >
-          <div className={styles.formGrid}>
-            <Entrada
-              id="perfil-nome"
-              label="Nome completo"
-              autoComplete="name"
-              required
-              disabled={!editando}
-              error={errosPerfil.nome?.message}
-              readOnly={somenteLeitura}
-              inputClassName={readonlyClass}
-              {...camposPerfil.nome}
-            />
-            <Entrada
-              id="perfil-email"
-              label="E-mail"
-              type="email"
-              autoComplete="email"
-              required
-              disabled={!editando}
-              error={errosPerfil.email?.message}
-              readOnly={somenteLeitura}
-              inputClassName={readonlyClass}
-              {...camposPerfil.email}
-            />
-          </div>
-        </SecaoCard>
+      <SecaoCard
+        title="Informações pessoais"
+        subtitle="Seus dados básicos de identificação e contato."
+      >
+        <div className={styles.form}>
+          <form onSubmit={enviarNome} noValidate>
+            <div className={styles.campoEditavel}>
+              <Entrada
+                id="perfil-nome"
+                label="Nome de usuário"
+                autoComplete="name"
+                required
+                error={errosNome.nome?.message}
+                {...camposNome.nome}
+              />
+              {nomeAlterado ? (
+                <div className={styles.actions}>
+                  <Botao
+                    variant="secondary"
+                    iconLeft="x"
+                    type="button"
+                    onClick={handleCancelarNome}
+                  >
+                    Cancelar
+                  </Botao>
+                  <Botao type="submit" iconLeft="check" loading={salvandoNome}>
+                    Salvar nome
+                  </Botao>
+                </div>
+              ) : null}
+            </div>
+          </form>
 
-        {editando ? (
-          <div className={styles.actions}>
-            <Botao
-              variant="secondary"
-              iconLeft="x"
-              type="button"
-              onClick={handleCancelar}
-            >
-              Cancelar
-            </Botao>
-            <Botao type="submit" iconLeft="check">
-              Salvar alterações
-            </Botao>
-          </div>
-        ) : null}
-      </form>
+          <form onSubmit={enviarEmail} noValidate>
+            <div className={styles.campoEditavel}>
+              <Entrada
+                id="perfil-email"
+                label="E-mail"
+                type="email"
+                autoComplete="email"
+                required
+                error={errosEmail.email?.message}
+                {...camposEmail.email}
+              />
+              {emailAlterado ? (
+                <div className={styles.actions}>
+                  <Botao
+                    variant="secondary"
+                    iconLeft="x"
+                    type="button"
+                    onClick={handleCancelarEmail}
+                  >
+                    Cancelar
+                  </Botao>
+                  <Botao type="submit" iconLeft="check" loading={salvandoEmail}>
+                    Salvar e-mail
+                  </Botao>
+                </div>
+              ) : null}
+            </div>
+          </form>
+        </div>
+      </SecaoCard>
 
       <form
         className={styles.form}
@@ -147,7 +155,7 @@ export default function PerfilPage() {
         </SecaoCard>
 
         <div className={styles.actions}>
-          <Botao type="submit" iconLeft="check">
+          <Botao type="submit" iconLeft="check" loading={salvandoSenha}>
             Salvar senha
           </Botao>
         </div>
