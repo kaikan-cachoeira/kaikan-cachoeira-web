@@ -29,11 +29,11 @@ export async function obterRelatorioGeral(
 export async function listarProdutosMaisVendidos(
     params: ParametrosProdutosMaisVendidos,
 ): Promise<RespostaProdutosMaisVendidos> {
-    const { data } = await api.get<RespostaProdutosMaisVendidos>(
-        "/relatorios/produtos-mais-vendidos",
-        { params },
-    );
-    return data;
+  const { data } = await api.get<RespostaProdutosMaisVendidos>(
+    "/relatorios/produtos-mais-vendidos",
+    { params },
+  );
+  return data;
 }
 
 async function listarAssociadosPendentesPagina(

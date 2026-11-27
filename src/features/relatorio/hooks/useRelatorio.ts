@@ -11,6 +11,10 @@ import {
   listarProdutosMaisVendidos,
   obterRelatorioGeral
 } from "../services/relatorio";
+import type {
+  ParametrosProdutosMaisVendidos,
+  ParametrosRelatorioGeral,
+} from "../models";
 
 async function listarTodasDoacoes(eventIds: string) {
   const items = await carregarTodasPaginas((page) =>
@@ -34,16 +38,32 @@ export interface FiltrosRelatorio {
   types: string[];
 }
 
-export function useRelatorio(filtros: FiltrosRelatorio) {
-  const anoAnuidade = new Date().getFullYear();
+const anoAnuidade = new Date().getFullYear();
+
+export function construirParametrosRelatorio(
+  filtros: FiltrosRelatorio,
+): ParametrosRelatorioGeral {
   const eventTypes = filtros.types.map((tipo) =>
     tipo === "Reunião" ? "REUNIAO" : "EVENTO",
   );
-  const reportParams = {
+  return {
     dataInicio: filtros.from ? inicioDoDiaISO(filtros.from) || undefined : undefined,
     dataFim: filtros.to ? fimDoDiaISO(filtros.to) || undefined : undefined,
     tipos: eventTypes.length ? eventTypes.join(",") : undefined,
   };
+}
+
+export function construirParametrosProdutosMaisVendidos(
+  filtros: FiltrosRelatorio,
+): ParametrosProdutosMaisVendidos {
+  return {
+    ...construirParametrosRelatorio(filtros),
+    limite: 5,
+  };
+}
+
+export function useRelatorio(filtros: FiltrosRelatorio) {
+  const reportParams = construirParametrosRelatorio(filtros);
   const relatorioGeralQuery = useQuery({
     queryKey: comporChave(queryKeys.eventos, "relatorio", "geral", reportParams),
     queryFn: () => obterRelatorioGeral(reportParams),
@@ -51,12 +71,7 @@ export function useRelatorio(filtros: FiltrosRelatorio) {
   const eventosTodosQuery = useEventosListaCompletaQuery();
   const todosEventIds = (eventosTodosQuery.data || []).map((event) => event.id);
 
-  const productsParams = {
-    types: filtros.types.length ? filtros.types.join(",") : undefined,
-    from: filtros.from || undefined,
-    to: filtros.to || undefined,
-    limit: 5,
-  };
+  const productsParams = construirParametrosProdutosMaisVendidos(filtros);
   const produtosQuery = useQuery({
     queryKey: comporChave(queryKeys.eventos, "relatorio", "produtos", productsParams),
     queryFn: () => listarProdutosMaisVendidos(productsParams),
