@@ -44,11 +44,11 @@ export async function atualizarNomeUsuario(
 export async function atualizarEmailUsuario(
     payload: AtualizarEmailPerfilPayload,
 ): Promise<void> {
-    await api.put<UsuarioApi>("/auth/troca-email", payload);
+    await api.post<UsuarioApi>("/auth/troca-email", payload);
 }
 
 export async function alterarSenha(
     payload: AlterarSenhaPayload,
 ): Promise<void> {
-    await api.post("/auth/troca-senha", payload);
+    await api.patch("/auth/troca-senha", payload);
 }
