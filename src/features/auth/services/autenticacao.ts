@@ -1,6 +1,7 @@
 import api from "@/shared/api/cliente";
 import type {
   Credenciais,
+  RedefinirEmailPayload,
   RedefinirSenhaPayload,
   Sessao,
   TokensRenovados,
@@ -36,6 +37,13 @@ export async function redefinirSenha(
     "/auth/redefinicao-senha",
     payload,
   );
+  return data;
+}
+
+export async function redefinirEmail(
+  payload: RedefinirEmailPayload,
+): Promise<void> {
+  const { data } = await api.post<void>("/auth/redefinicao-email", payload);
   return data;
 }
 
