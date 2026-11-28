@@ -4,9 +4,11 @@ export { default as LoginPage } from "./pages/LoginPage";
 export { default as RecuperarSenhaPage } from "./pages/RecuperarSenhaPage";
 export { default as ConfirmacaoRecuperacaoPage } from "./pages/ConfirmacaoRecuperacaoPage";
 export { default as NovaSenhaPage } from "./pages/NovaSenhaPage";
+export { default as RedefinicaoEmailPage } from "./pages/RedefinicaoEmailPage";
 export { default as SenhaAlteradaPage } from "./pages/SenhaAlteradaPage";
 export type {
   Credenciais,
+  RedefinirEmailPayload,
   RedefinirSenhaPayload,
   Sessao,
   TokensRenovados,

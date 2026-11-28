@@ -9,6 +9,7 @@ import {
   ConfirmacaoRecuperacaoPage,
   LoginPage,
   NovaSenhaPage,
+  RedefinicaoEmailPage,
   RecuperarSenhaPage,
   SenhaAlteradaPage,
 } from "@/features/auth";
@@ -39,7 +40,11 @@ export default function AppRoutes() {
           path="/confirmacao-recuperacao"
           element={<ConfirmacaoRecuperacaoPage />}
         />
+      </Route>
+
+      <Route element={<AuthLayout permitirAutenticado />}>
         <Route path="/redefinicao-senha" element={<NovaSenhaPage />} />
+        <Route path="/redefinicao-email" element={<RedefinicaoEmailPage />} />
         <Route path="/senha-alterada" element={<SenhaAlteradaPage />} />
       </Route>
 

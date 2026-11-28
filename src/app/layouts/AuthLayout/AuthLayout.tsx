@@ -6,13 +6,17 @@ import styles from "./AuthLayout.module.css";
 
 interface AuthLayoutProps {
   children?: ReactNode;
+  permitirAutenticado?: boolean;
 }
 
-export default function AuthLayout({ children }: AuthLayoutProps) {
+export default function AuthLayout({
+  children,
+  permitirAutenticado = false,
+}: AuthLayoutProps) {
   const { estaAutenticado } = useAutenticacao();
   const location = useLocation();
 
-  if (estaAutenticado) {
+  if (estaAutenticado && !permitirAutenticado) {
     const destination =
       (location.state as { from?: { pathname?: string } } | null)?.from
         ?.pathname || "/inicio";
