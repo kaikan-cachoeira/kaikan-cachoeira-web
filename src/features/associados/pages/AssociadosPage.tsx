@@ -440,6 +440,7 @@ export default function AssociadosPage() {
         <HistoricoPagamentosModal
           associado={fluxoPagamentos.associado}
           ano={configuracaoSelecionada.ano}
+          confAnuidadeId={configuracaoSelecionada.id}
           onRegistrarPagamento={abrirPagamentoDoHistorico}
           onClose={fecharFluxoPagamentos}
         />

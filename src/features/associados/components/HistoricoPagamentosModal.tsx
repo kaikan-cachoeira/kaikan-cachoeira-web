@@ -21,6 +21,7 @@ import styles from "./HistoricoPagamentosModal.module.css";
 interface HistoricoPagamentosModalProps {
   associado: Associado;
   ano: number;
+  confAnuidadeId: number;
   onRegistrarPagamento: () => void;
   onClose: () => void;
 }
@@ -34,6 +35,7 @@ const STATUS: Record<StatusAnuidade, { label: string; variant: string }> = {
 export default function HistoricoPagamentosModal({
   associado,
   ano,
+  confAnuidadeId,
   onRegistrarPagamento,
   onClose,
 }: HistoricoPagamentosModalProps) {
@@ -43,7 +45,7 @@ export default function HistoricoPagamentosModal({
     null,
   );
   const { addToast } = useToast();
-  const historicoQuery = usePagamentosAnuidadeQuery(associado.id, ano);
+  const historicoQuery = usePagamentosAnuidadeQuery(associado.id, confAnuidadeId);
   const configuracoesQuery = useConfiguracoesAnuidadeQuery();
   const { excluirPagamento, alterarIsencao } =
     usePagamentoAnuidadeMutations();

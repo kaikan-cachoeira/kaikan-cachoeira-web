@@ -64,11 +64,15 @@ export async function excluirConfiguracaoAnuidade(id: number): Promise<void> {
 
 export async function listarPagamentosAnuidade(
   associadoId: number,
-  ano: number,
+  confAnuidadeId: number,
 ): Promise<HistoricoPagamentos> {
   const { data } = await api.get<HistoricoPagamentos>(
     `/associados/${associadoId}/pagamentos`,
-    { params: { ano } },
+    {
+      params: {
+        confAnuidadeId: confAnuidadeId
+      }
+    },
   );
   return data;
 }

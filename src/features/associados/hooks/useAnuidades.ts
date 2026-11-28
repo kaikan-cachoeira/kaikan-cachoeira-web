@@ -25,22 +25,22 @@ export function useConfiguracoesAnuidadeQuery() {
 
 export function usePagamentosAnuidadeQuery(
   associadoId: number | null,
-  ano: number | undefined,
+  confAnuidadeId: number | undefined,
 ) {
   return useQuery({
     queryKey: comporChave(
       queryKeys.anuidades,
       "pagamentos",
       associadoId,
-      ano,
+      confAnuidadeId,
     ),
     queryFn: () => {
-      if (associadoId === null || ano === undefined) {
-        throw new Error("Informe o associado e o ano para consultar pagamentos.");
+      if (associadoId === null || confAnuidadeId === undefined) {
+        throw new Error("Informe o associado e a configuração da anuidade para consultar pagamentos.");
       }
-      return listarPagamentosAnuidade(associadoId, ano);
+      return listarPagamentosAnuidade(associadoId, confAnuidadeId);
     },
-    enabled: associadoId !== null && ano !== undefined,
+    enabled: associadoId !== null && confAnuidadeId !== undefined,
   });
 }
 
