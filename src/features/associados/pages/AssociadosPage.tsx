@@ -533,9 +533,7 @@ export default function AssociadosPage() {
         <ConfirmacaoDialog
           title="Excluir associado"
           message={
-            associadoParaExcluir.tipo === "TITULAR"
-              ? `As anuidades e os dependentes de ${associadoParaExcluir.nome} também serão excluídos. Esta ação não pode ser desfeita.`
-              : `As anuidades de ${associadoParaExcluir.nome} também serão excluídas. Esta ação não pode ser desfeita.`
+            `As anuidades de ${associadoParaExcluir.nome} também serão excluídas. Esta ação não pode ser desfeita.`
           }
           confirmLabel="Excluir associado"
           destructive
