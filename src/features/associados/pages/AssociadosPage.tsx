@@ -155,7 +155,7 @@ export default function AssociadosPage() {
       {filtersOpen ? (
         <PainelFiltros onClear={clearFilters} columns={4}>
           <Entrada
-            label="Idade a partir de"
+            label="Idade mínima"
             type="number"
             min={0}
             step={1}
@@ -163,7 +163,7 @@ export default function AssociadosPage() {
             onChange={(event) => setIdadeMin(event.target.value)}
           />
           <Entrada
-            label="Idade até"
+            label="Idade máxima"
             type="number"
             min={0}
             step={1}

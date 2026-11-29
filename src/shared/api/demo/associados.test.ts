@@ -58,8 +58,11 @@ describe("demo associados", () => {
     ).toBe(50);
   });
 
-  it("filtra por faixa de idade", () => {
-    const associados = filtrarAssociados(db, { idadeMin: 10, idadeMax: 15 });
+  it("filtra por intervalo de data de nascimento", () => {
+    const associados = filtrarAssociados(db, {
+      dataInicio: "2010-01-01",
+      dataFim: "2016-12-31",
+    });
 
     expect(associados.map((associado) => associado.id)).toEqual([9, 12]);
   });
@@ -593,9 +596,8 @@ describe("demo associados", () => {
 
   it("isenta uma anuidade existente sem pagamentos", async () => {
     const resposta = await demoAdapter({
-      url: "/associados/7/anuidades/2/isencao",
-      method: "put",
-      data: JSON.stringify({ isento: true }),
+      url: "/anuidades/207/isencao",
+      method: "patch",
     });
 
     expect(resposta.data).toMatchObject({
@@ -622,57 +624,49 @@ describe("demo associados", () => {
     });
   });
 
-  it("cria uma anuidade já isenta quando a cobrança ainda não existe", async () => {
-    const resposta = await demoAdapter({
-      url: "/associados/2/anuidades/3/isencao",
-      method: "put",
-      data: JSON.stringify({ isento: true }),
-    });
-    const historico = await demoAdapter({
-      url: "/associados/2/pagamentos",
-      method: "get",
-      params: { ano: 2028 },
-    });
-
-    expect(resposta.data).toMatchObject({
-      valor: 210,
-      totalPago: 0,
-      status: "ISENTO",
-    });
-    expect(historico.data.anuidade).toMatchObject(resposta.data);
-  });
-
-  it("recusa isentar anuidade que possui pagamentos", async () => {
+  it("recusa isentar anuidade inexistente", async () => {
     await expect(
       demoAdapter({
-        url: "/associados/4/anuidades/2/isencao",
-        method: "put",
-        data: JSON.stringify({ isento: true }),
+        url: "/anuidades/999/isencao",
+        method: "patch",
+      }),
+    ).rejects.toMatchObject({
+      response: {
+        status: 404,
+        data: { codigo: "ANUIDADE_NAO_ENCONTRADA" },
+      },
+    });
+  });
+
+  it("recusa isentar anuidade que já está isenta", async () => {
+    await expect(
+      demoAdapter({
+        url: "/anuidades/205/isencao",
+        method: "patch",
       }),
     ).rejects.toMatchObject({
       response: {
         status: 409,
         data: {
-          codigo: "ANUIDADE_COM_PAGAMENTOS",
-          mensagem:
-            "Esta anuidade possui pagamentos. Exclua os pagamentos antes de isentar.",
+          codigo: "ANUIDADE_JA_ISENTA",
+          mensagem: "A anuidade já está isenta.",
         },
       },
     });
   });
 
-  it("recusa isentar dependente", async () => {
+  it("recusa revogar isenção de anuidade não isenta", async () => {
     await expect(
       demoAdapter({
-        url: "/associados/9/anuidades/2/isencao",
-        method: "put",
-        data: JSON.stringify({ isento: true }),
+        url: "/anuidades/204/isencao",
+        method: "delete",
       }),
     ).rejects.toMatchObject({
       response: {
-        status: 400,
+        status: 409,
         data: {
-          mensagem: "Dependentes são cobertos pela anuidade do titular.",
+          codigo: "ANUIDADE_NAO_ISENTA",
+          mensagem: "A anuidade não está isenta.",
         },
       },
     });
@@ -680,12 +674,17 @@ describe("demo associados", () => {
 
   it("remove a isenção e recalcula a anuidade para pendente", async () => {
     const resposta = await demoAdapter({
-      url: "/associados/7/anuidades/2/isencao",
-      method: "put",
-      data: JSON.stringify({ isento: false }),
+      url: "/anuidades/207/isencao",
+      method: "delete",
+    });
+    const historico = await demoAdapter({
+      url: "/associados/7/pagamentos",
+      method: "get",
+      params: { ano: 2026 },
     });
 
-    expect(resposta.data).toMatchObject({
+    expect(resposta.status).toBe(204);
+    expect(historico.data.anuidade).toMatchObject({
       id: 207,
       valor: 150,
       totalPago: 0,
@@ -693,44 +692,16 @@ describe("demo associados", () => {
     });
   });
 
-  it("torna a isenção idempotente", async () => {
-    const primeira = await demoAdapter({
-      url: "/associados/2/anuidades/3/isencao",
-      method: "put",
-      data: JSON.stringify({ isento: true }),
-    });
-    const segunda = await demoAdapter({
-      url: "/associados/2/anuidades/3/isencao",
-      method: "put",
-      data: JSON.stringify({ isento: true }),
-    });
-
-    expect(segunda.data).toEqual(primeira.data);
-  });
-
-  it("retorna 404 se o associado ou a configuração não existem", async () => {
+  it("retorna 404 ao revogar isenção de anuidade inexistente", async () => {
     await expect(
       demoAdapter({
-        url: "/associados/999/anuidades/2/isencao",
-        method: "put",
-        data: JSON.stringify({ isento: true }),
+        url: "/anuidades/999/isencao",
+        method: "delete",
       }),
     ).rejects.toMatchObject({
       response: {
         status: 404,
-        data: { codigo: "ASSOCIADO_NAO_ENCONTRADO" },
-      },
-    });
-    await expect(
-      demoAdapter({
-        url: "/associados/1/anuidades/999/isencao",
-        method: "put",
-        data: JSON.stringify({ isento: true }),
-      }),
-    ).rejects.toMatchObject({
-      response: {
-        status: 404,
-        data: { codigo: "CONFIGURACAO_NAO_ENCONTRADA" },
+        data: { codigo: "ANUIDADE_NAO_ENCONTRADA" },
       },
     });
   });

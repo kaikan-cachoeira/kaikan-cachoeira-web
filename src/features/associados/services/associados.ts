@@ -1,4 +1,3 @@
-// Contrato provisório: o backend ainda não implementa estes endpoints.
 import api from "@/shared/api/cliente";
 import type {
   AnuidadeAssociado,
@@ -7,6 +6,10 @@ import type {
   RespostaAssociados,
   SalvarAssociadoPayload,
 } from "../models";
+import {
+  dataNascimentoMaxima,
+  dataNascimentoMinima,
+} from "../utils/idade";
 
 interface PaginaApi<T> {
   itens: T[];
@@ -79,8 +82,14 @@ export async function listarAssociados(
       ano: params.ano || new Date().getFullYear(),
       tipo: params.tipo,
       status: params.status,
-      idadeMin: params.idadeMin,
-      idadeMax: params.idadeMax,
+      dataInicio:
+        params.idadeMax !== undefined
+          ? dataNascimentoMinima(params.idadeMax)
+          : undefined,
+      dataFim:
+        params.idadeMin !== undefined
+          ? dataNascimentoMaxima(params.idadeMin)
+          : undefined,
     },
   });
   return paraPaginado(data);

@@ -20,8 +20,8 @@ export interface ParametrosAssociadosDemo {
   ano?: number;
   tipo?: TipoAssociadoDemo;
   status?: StatusAnuidadeDemo;
-  idadeMin?: number;
-  idadeMax?: number;
+  dataInicio?: string;
+  dataFim?: string;
 }
 
 interface AnuidadeAssociadoDemo {
@@ -92,25 +92,6 @@ function normalizarBusca(valor: string): string {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase("pt-BR");
-}
-
-function calcularIdade(dataNascimento: string): number {
-  const [anoNascimento, mesNascimento, diaNascimento] = dataNascimento
-    .split("-")
-    .map(Number);
-  const hoje = new Date();
-  const anoAtual = hoje.getUTCFullYear();
-  const mesAtual = hoje.getUTCMonth() + 1;
-  const diaAtual = hoje.getUTCDate();
-  const aniversarioAindaNaoOcorreu =
-    mesAtual < mesNascimento ||
-    (mesAtual === mesNascimento && diaAtual < diaNascimento);
-
-  return (
-    anoAtual -
-    anoNascimento -
-    (aniversarioAindaNaoOcorreu ? 1 : 0)
-  );
 }
 
 function paraAssociadoDoAno(
@@ -724,13 +705,13 @@ export function filtrarAssociados(
         !params.status || associado.anuidade?.status === params.status,
     )
     .filter((associado) => {
-      if (params.idadeMin === undefined && params.idadeMax === undefined) {
+      if (!params.dataInicio && !params.dataFim) {
         return true;
       }
-      const idade = calcularIdade(associado.dataNascimento);
       return (
-        (params.idadeMin === undefined || idade >= params.idadeMin) &&
-        (params.idadeMax === undefined || idade <= params.idadeMax)
+        (!params.dataInicio ||
+          associado.dataNascimento >= params.dataInicio) &&
+        (!params.dataFim || associado.dataNascimento <= params.dataFim)
       );
     })
     .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
@@ -955,8 +936,8 @@ export function rotearAssociadosDemo({
             ano: numeroParametro(params, "ano"),
             tipo: tipoParametro(params),
             status: statusParametro(params),
-            idadeMin: numeroParametro(params, "idadeMin"),
-            idadeMax: numeroParametro(params, "idadeMax"),
+            dataInicio: params.get("dataInicio") || undefined,
+            dataFim: params.get("dataFim") || undefined,
           }),
           status: 200,
         };
