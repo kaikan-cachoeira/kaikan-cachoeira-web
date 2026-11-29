@@ -10,7 +10,7 @@ const TITLES = [
   { pattern: /^\/estoque/, title: "Estoque" },
   { pattern: /^\/doacoes/, title: "Doações" },
   { pattern: /^\/eventos/, title: "Eventos" },
-  { pattern: /^\/registro-vendas/, title: "Registro de vendas" },
+  { pattern: /^\/registro-vendas/, title: "Registrar vendas" },
   { pattern: /^\/caixa/, title: "Caixa" },
   { pattern: /^\/relatorio-geral/, title: "Relatório geral" },
   { pattern: /^\/em-definicao/, title: "Em definição" },
