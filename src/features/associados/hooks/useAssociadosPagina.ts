@@ -36,6 +36,13 @@ export function useAssociadosPagina() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [anoEscolhidoDraftState, setAnoEscolhidoDraftState] = useState<
+    number | undefined
+  >(undefined);
+  const [tipoDraftState, setTipoDraftState] = useState<TipoAssociado>();
+  const [statusDraftState, setStatusDraftState] = useState<StatusAnuidade>();
+  const [idadeMinDraftState, setIdadeMinDraftState] = useState("");
+  const [idadeMaxDraftState, setIdadeMaxDraftState] = useState("");
   const [anoEscolhidoState, setAnoEscolhidoState] = useState<
     number | undefined
   >(undefined);
@@ -97,10 +104,21 @@ export function useAssociadosPagina() {
 
   function runSearch() {
     setSearch(searchDraft.trim());
+    setAnoEscolhidoState(anoEscolhidoDraftState);
+    setTipoState(tipoDraftState);
+    setStatusState(statusDraftState);
+    setIdadeMinState(idadeMinDraftState);
+    setIdadeMaxState(idadeMaxDraftState);
     setPage(1);
   }
 
   function clearFilters() {
+    setAnoEscolhidoDraftState(undefined);
+    setTipoDraftState(undefined);
+    setStatusDraftState(undefined);
+    setIdadeMinDraftState("");
+    setIdadeMaxDraftState("");
+
     setAnoEscolhidoState(undefined);
     setTipoState(undefined);
     setStatusState(undefined);
@@ -112,32 +130,26 @@ export function useAssociadosPagina() {
   function clearAll() {
     clearFilters();
     setSearchDraft("");
-    setSearch("");
   }
 
   function setAnoEscolhido(anoEscolhido: number | undefined) {
-    setAnoEscolhidoState(anoEscolhido);
-    setPage(1);
+    setAnoEscolhidoDraftState(anoEscolhido);
   }
 
   function setTipo(tipo: TipoAssociado | undefined) {
-    setTipoState(tipo);
-    setPage(1);
+    setTipoDraftState(tipo);
   }
 
   function setStatus(status: StatusAnuidade | undefined) {
-    setStatusState(status);
-    setPage(1);
+    setStatusDraftState(status);
   }
 
   function setIdadeMin(idade: string) {
-    setIdadeMinState(idade);
-    setPage(1);
+    setIdadeMinDraftState(idade);
   }
 
   function setIdadeMax(idade: string) {
-    setIdadeMaxState(idade);
-    setPage(1);
+    setIdadeMaxDraftState(idade);
   }
 
   function abrirCriar() {
@@ -198,7 +210,10 @@ export function useAssociadosPagina() {
   }
 
   function configuracaoExcluida(anoExcluido: number) {
-    if (anoEscolhidoState === anoExcluido) {
+    if (
+      anoEscolhidoState === anoExcluido ||
+      anoEscolhidoDraftState === anoExcluido
+    ) {
       setAnoEscolhido(undefined);
     }
   }
@@ -211,16 +226,16 @@ export function useAssociadosPagina() {
     setPage,
     filtersOpen,
     setFiltersOpen,
-    anoEscolhido: anoEscolhidoState,
+    anoEscolhido: anoEscolhidoDraftState,
     setAnoEscolhido,
     ano,
-    tipo: tipoState,
+    tipo: tipoDraftState,
     setTipo,
-    status: statusState,
+    status: statusDraftState,
     setStatus,
-    idadeMin: idadeMinState,
+    idadeMin: idadeMinDraftState,
     setIdadeMin,
-    idadeMax: idadeMaxState,
+    idadeMax: idadeMaxDraftState,
     setIdadeMax,
     associadosQuery,
     configuracoesQuery,
