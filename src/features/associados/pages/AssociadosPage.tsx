@@ -21,7 +21,12 @@ import {
   EstadoErro,
   EstadoCarregando,
 } from "@/shared/components/Estado/Estado";
-import { formatarMoeda, iniciais, pluralizar } from "@/shared/lib/formatacao";
+import {
+  formatarMoeda,
+  formatarTelefone,
+  iniciais,
+  pluralizar,
+} from "@/shared/lib/formatacao";
 import { useToast } from "@/shared/components/Toast/ToastProvider";
 import { mensagemErro } from "@/shared/api/erros";
 import type { Associado, StatusAnuidade, TipoAssociado } from "../models";
@@ -313,7 +318,7 @@ export default function AssociadosPage() {
                                 <span className={styles.infoCompactaSemIdade}>
                                   {tipo} ·{" "}
                                   <span className={styles.phone}>
-                                    {associado.numeroContato}
+                                    {formatarTelefone(associado.numeroContato)}
                                   </span>
                                 </span>
                                 <span className={styles.infoCompactaComIdade}>
@@ -323,14 +328,14 @@ export default function AssociadosPage() {
                                   </span>{" "}
                                   ·{" "}
                                   <span className={styles.phone}>
-                                    {associado.numeroContato}
+                                    {formatarTelefone(associado.numeroContato)}
                                   </span>
                                 </span>
                               </span>
                             </div>
                           </Celula>
                           <Celula className={`${styles.hideContact} ${styles.contactCell}`}>
-                            {associado.numeroContato}
+                            {formatarTelefone(associado.numeroContato)}
                           </Celula>
                           <Celula className={`${styles.hideAge} ${styles.ageCell}`}>
                             <span>{idade} anos</span>
