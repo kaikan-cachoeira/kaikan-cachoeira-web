@@ -47,6 +47,13 @@ const ATALHOS: Atalho[] = [
     permissao: PERMISSOES.doacoesMenu,
   },
   {
+    title: "Associados",
+    description: "Gerencie associados e acompanhe o status das anuidades.",
+    to: "/associados",
+    icon: "users",
+    permissao: PERMISSOES.associadosMenu,
+  },
+  {
     title: "Relatório geral",
     description: "Acompanhe indicadores e resultados dos eventos.",
     to: "/relatorio-geral",

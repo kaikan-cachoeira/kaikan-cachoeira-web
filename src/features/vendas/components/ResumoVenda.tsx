@@ -1,5 +1,6 @@
 import Botao from "@/shared/components/Botao/Botao";
 import Icone from "@/shared/components/Icone/Icone";
+import CampoMoeda from "@/shared/components/Formulario/CampoMoeda";
 import SeletorQuantidade from "@/shared/components/SeletorQuantidade/SeletorQuantidade";
 import { useCarrinho } from "../hooks/useVendas";
 import { formatarMoeda, formatarNumero } from "@/shared/lib/formatacao";
@@ -79,21 +80,15 @@ export default function ResumoVenda({
 
       <div className={styles.finalValue}>
         <span>Valor final</span>
-        <input
-          className={`${styles.valueInput} ${valorFinalInvalido ? styles.valueInputError : ""}`.trim()}
-          type="number"
-          min={0}
-          max={totalComDescontoDosItens}
-          step="0.01"
+        <CampoMoeda
           value={Number.isFinite(valorFinal) ? valorFinal : 0}
-          onChange={(event) => onValorFinalChange(Number(event.target.value))}
-          aria-invalid={valorFinalInvalido}
+          onChange={onValorFinalChange}
+          error={
+            valorFinalInvalido
+              ? `O valor final deve estar entre 0 e ${formatarMoeda(totalComDescontoDosItens)}.`
+              : undefined
+          }
         />
-        {valorFinalInvalido ? (
-          <small className={styles.valueError}>
-            O valor final deve estar entre 0 e {formatarMoeda(totalComDescontoDosItens)}.
-          </small>
-        ) : null}
       </div>
 
       <dl className={styles.totals}>

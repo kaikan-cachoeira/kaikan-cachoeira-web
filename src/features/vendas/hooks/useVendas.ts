@@ -126,13 +126,16 @@ export function useVendas({ carregarCardapio = false }: UseVendasOptions = {}) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("Todos");
   const [discountItem, setDiscountItem] = useState<ItemCardapio | null>(null);
-  const [valorFinal, setValorFinal] = useState<number | null>(null);
+  const [valorFinalManual, setValorFinalManual] = useState<{
+    valor: number;
+    assinaturaResumo: string;
+  } | null>(null);
   const lastEventId = useRef(event?.id);
 
   useEffect(() => {
     if (lastEventId.current !== event?.id) {
       limpar();
-      setValorFinal(null);
+      setValorFinalManual(null);
       lastEventId.current = event?.id;
     }
   }, [event?.id, limpar]);
@@ -174,8 +177,16 @@ export function useVendas({ carregarCardapio = false }: UseVendasOptions = {}) {
     setSearch(searchDraft.trim());
   }
 
+  const assinaturaResumo = useMemo(
+    () => resumo.items.map((item) => `${item.menuItemId}:${item.quantity}`).join("|"),
+    [resumo.items],
+  );
+
   const totalComDescontoDosItens = resumo.total;
-  const valorFinalEfetivo = valorFinal ?? totalComDescontoDosItens;
+  const valorFinalEfetivo =
+    valorFinalManual && valorFinalManual.assinaturaResumo === assinaturaResumo
+      ? valorFinalManual.valor
+      : totalComDescontoDosItens;
   const valorFinalInvalido =
     valorFinalEfetivo < 0 || valorFinalEfetivo > totalComDescontoDosItens;
   const descontoVenda = Math.max(0, totalComDescontoDosItens - valorFinalEfetivo);
@@ -190,11 +201,14 @@ export function useVendas({ carregarCardapio = false }: UseVendasOptions = {}) {
           produtoEventoId: Number(item.menuItemId),
           quantidade: item.quantity,
         })),
-        valorFinal: valorFinal !== null ? valorFinal : undefined,
+        valorFinal:
+          valorFinalManual && valorFinalManual.assinaturaResumo === assinaturaResumo
+            ? valorFinalManual.valor
+            : undefined,
       });
       addToast("Venda registrada com sucesso.");
       limpar();
-      setValorFinal(null);
+      setValorFinalManual(null);
     } catch (error) {
       addToast(
         mensagemErro(error, "Não foi possível registrar a venda."),
@@ -239,10 +253,13 @@ export function useVendas({ carregarCardapio = false }: UseVendasOptions = {}) {
 
   function setValorFinalEditavel(next: number) {
     if (!Number.isFinite(next)) {
-      setValorFinal(null);
+      setValorFinalManual(null);
       return;
     }
-    setValorFinal(next);
+    setValorFinalManual({
+      valor: next,
+      assinaturaResumo,
+    });
   }
 
   const subtitle = event

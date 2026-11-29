@@ -14,7 +14,6 @@ import type { Fiado } from "../models";
 import {
   formatarHoraHoje,
   formatarMoeda,
-  formatarNumero,
 } from "@/shared/lib/formatacao";
 import PainelLancamentoCaixa from "../components/PainelLancamentoCaixa";
 import QuitarFiadoModal from "../components/QuitarFiadoModal";
