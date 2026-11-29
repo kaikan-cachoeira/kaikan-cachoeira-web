@@ -236,6 +236,75 @@ function salvarConfiguracaoAnuidade(
   return configuracao;
 }
 
+function gerarAnuidadeAssociado(
+  db: DadosAssociadosDemo,
+  associadoId: number,
+  corpo: unknown,
+): void {
+  const associado = db.associados.find((item) => item.id === associadoId);
+  if (!associado) {
+    throw new FalhaAssociadoDemo(
+      404,
+      "ASSOCIADO_NAO_ENCONTRADO",
+      "Associado não encontrado.",
+    );
+  }
+
+  if (!corpo || typeof corpo !== "object" || Array.isArray(corpo)) {
+    throw new FalhaAssociadoDemo(
+      400,
+      "ANUIDADE_INVALIDA",
+      "Informe a configuração e o valor da anuidade.",
+    );
+  }
+
+  const payload = corpo as Record<string, unknown>;
+  const confAnuidadeId = Number(payload.idConfAnuidade);
+  const valor = Number(payload.valor);
+  if (
+    !Number.isInteger(confAnuidadeId) ||
+    !Number.isFinite(valor) ||
+    valor <= 0
+  ) {
+    throw new FalhaAssociadoDemo(
+      400,
+      "ANUIDADE_INVALIDA",
+      "Informe a configuração e o valor da anuidade.",
+    );
+  }
+
+  const configuracao = db.configuracoes.find(
+    (item) => item.id === confAnuidadeId,
+  );
+  if (!configuracao) {
+    throw new FalhaAssociadoDemo(
+      404,
+      "CONFIGURACAO_NAO_ENCONTRADA",
+      "Configuração de anuidade não encontrada.",
+    );
+  }
+
+  const existente = db.anuidades.some(
+    (item) =>
+      item.associadoId === associado.id && item.ano === configuracao.ano,
+  );
+  if (existente) {
+    throw new FalhaAssociadoDemo(
+      409,
+      "ANUIDADE_JA_EXISTE",
+      "Já existe anuidade para este associado e esta configuração.",
+    );
+  }
+
+  db.anuidades.push({
+    id: Math.max(0, ...db.anuidades.map((item) => item.id)) + 1,
+    associadoId: associado.id,
+    ano: configuracao.ano,
+    valor,
+    status: "PENDENTE",
+  });
+}
+
 function consultarHistoricoPagamentos(
   db: DadosAssociadosDemo,
   associadoId: number,
@@ -821,6 +890,8 @@ export function rotearAssociadosDemo({
     method === "delete" && /^\/anuidades\/configuracoes\/\d+$/.test(path);
   const rotaCriarAssociado = method === "post" && path === "/associados";
   const rotaAtualizarAssociado = method === "put" && /^\/associados\/\d+$/.test(path);
+  const rotaGerarAnuidade =
+    method === "post" && /^\/anuidades\/associados\/\d+$/.test(path);
   const rotaHistoricoPagamentos =
     method === "get" && /^\/associados\/\d+\/pagamentos$/.test(path);
   const rotaIsentarAnuidade =
@@ -840,6 +911,7 @@ export function rotearAssociadosDemo({
     !rotaExcluirConfiguracao &&
     !rotaCriarAssociado &&
     !rotaAtualizarAssociado &&
+    !rotaGerarAnuidade &&
     !rotaHistoricoPagamentos &&
     !rotaIsentarAnuidade &&
     !rotaRevogarIsencao &&
@@ -880,6 +952,21 @@ export function rotearAssociadosDemo({
         revogarIsencaoAnuidadeDemo(db, anuidadeId);
         salvarJSON(STORAGE_KEY, db);
         return { data: null, status: 204 };
+      }
+
+      if (rotaGerarAnuidade) {
+        const idMatch = path.match(/^\/anuidades\/associados\/(\d+)$/);
+        const associadoId = idMatch ? Number(idMatch[1]) : undefined;
+        if (associadoId === undefined) {
+          throw new FalhaAssociadoDemo(
+            404,
+            "ASSOCIADO_NAO_ENCONTRADO",
+            "Associado não encontrado.",
+          );
+        }
+        gerarAnuidadeAssociado(db, associadoId, lerCorpo(config));
+        salvarJSON(STORAGE_KEY, db);
+        return { data: null, status: 201 };
       }
 
       if (rotaHistoricoPagamentos) {

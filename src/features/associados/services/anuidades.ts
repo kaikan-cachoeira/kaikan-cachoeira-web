@@ -1,6 +1,7 @@
 import api from "@/shared/api/cliente";
 import type {
   ConfiguracaoAnuidade,
+  GerarAnuidadePayload,
   HistoricoPagamentos,
   PagamentoAnuidade,
   RegistrarPagamentoPayload,
@@ -85,6 +86,15 @@ export async function registrarPagamentoAnuidade(
       },
   );
   return data;
+}
+
+export async function gerarAnuidadeAssociado(
+  payload: GerarAnuidadePayload,
+): Promise<void> {
+  await api.post(`/anuidades/associados/${payload.associadoId}`, {
+    idConfAnuidade: payload.confAnuidadeId,
+    valor: payload.valor,
+  });
 }
 
 export async function excluirPagamentoAnuidade(associadoId: number, pagamentoId: number): Promise<void> {

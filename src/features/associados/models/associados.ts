@@ -31,6 +31,12 @@ export interface RegistrarPagamentoPayload {
   valor: number;
 }
 
+export interface GerarAnuidadePayload {
+  associadoId: number;
+  confAnuidadeId: number;
+  valor: number;
+}
+
 export interface Associado {
   id: number;
   nome: string;

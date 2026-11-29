@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { comporChave, queryKeys } from "@/shared/query/keys";
 import type {
+  GerarAnuidadePayload,
   RegistrarPagamentoPayload,
   SalvarConfiguracaoAnuidadePayload,
 } from "../models";
@@ -9,6 +10,7 @@ import {
   criarConfiguracaoAnuidade,
   excluirConfiguracaoAnuidade,
   excluirPagamentoAnuidade,
+  gerarAnuidadeAssociado,
   isentarAnuidade,
   listarPagamentosAnuidade,
   listarConfiguracoesAnuidade,
@@ -41,6 +43,19 @@ export function usePagamentosAnuidadeQuery(
       return listarPagamentosAnuidade(associadoId, confAnuidadeId);
     },
     enabled: associadoId !== null && confAnuidadeId !== undefined,
+  });
+}
+
+export function useGerarAnuidadeMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: GerarAnuidadePayload) =>
+      gerarAnuidadeAssociado(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.anuidades });
+      queryClient.invalidateQueries({ queryKey: queryKeys.associados });
+    },
   });
 }
 

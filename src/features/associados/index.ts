@@ -8,6 +8,7 @@ export { useAssociadosPagina } from "./hooks/useAssociadosPagina";
 export {
   useConfiguracaoAnuidadeMutations,
   useConfiguracoesAnuidadeQuery,
+  useGerarAnuidadeMutation,
   usePagamentoAnuidadeMutations,
   usePagamentosAnuidadeQuery,
 } from "./hooks/useAnuidades";
@@ -15,6 +16,7 @@ export type {
   AnuidadeAssociado,
   Associado,
   ConfiguracaoAnuidade,
+  GerarAnuidadePayload,
   HistoricoPagamentos,
   PagamentoAnuidade,
   ParametrosAssociados,

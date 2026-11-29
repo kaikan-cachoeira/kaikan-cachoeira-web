@@ -2,6 +2,7 @@ export type {
   AnuidadeAssociado,
   Associado,
   ConfiguracaoAnuidade,
+  GerarAnuidadePayload,
   HistoricoPagamentos,
   PagamentoAnuidade,
   ParametrosAssociados,

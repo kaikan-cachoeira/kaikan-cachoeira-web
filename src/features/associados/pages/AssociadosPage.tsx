@@ -20,9 +20,12 @@ import {
   EstadoCarregando,
 } from "@/shared/components/Estado/Estado";
 import { formatarMoeda, iniciais, pluralizar } from "@/shared/lib/formatacao";
-import type { StatusAnuidade, TipoAssociado } from "../models";
+import { useToast } from "@/shared/components/Toast/ToastProvider";
+import { mensagemErro } from "@/shared/api/erros";
+import type { Associado, StatusAnuidade, TipoAssociado } from "../models";
 import { calcularIdade, formatarDataNascimento } from "../utils/idade";
 import { useAssociadosPagina } from "../hooks/useAssociadosPagina";
+import { useGerarAnuidadeMutation } from "../hooks/useAnuidades";
 import AssociadoModal from "../components/AssociadoModal";
 import AnuidadesModal from "../components/AnuidadesModal";
 import ConfiguracaoAnuidadeModal from "../components/ConfiguracaoAnuidadeModal";
@@ -98,7 +101,28 @@ export default function AssociadosPage() {
     hasFilters,
   } = useAssociadosPagina();
 
+  const { addToast } = useToast();
+  const gerarAnuidade = useGerarAnuidadeMutation();
+
   const { data, isLoading, isError, refetch } = associadosQuery;
+
+  async function gerarAnuidadeDoAssociado(associado: Associado) {
+    if (!configuracaoSelecionada) return;
+
+    try {
+      await gerarAnuidade.mutateAsync({
+        associadoId: associado.id,
+        confAnuidadeId: configuracaoSelecionada.id,
+        valor: configuracaoSelecionada.valor,
+      });
+      addToast("Anuidade gerada.");
+    } catch (error) {
+      addToast(
+        mensagemErro(error, "Não foi possível gerar a anuidade."),
+        "error",
+      );
+    }
+  }
 
   function alterarAno(valor: string) {
     const anoSelecionado = Number(valor);
@@ -344,28 +368,49 @@ export default function AssociadosPage() {
                               </Botao>
                               {associado.tipo === "TITULAR" &&
                               configuracaoSelecionada ? (
-                                <>
+                                anuidade ? (
+                                  <>
+                                    <Botao
+                                      variant="tertiary"
+                                      size="compact"
+                                      aria-label={`Ver pagamentos de ${associado.nome}`}
+                                      onClick={() =>
+                                        abrirHistoricoPagamentos(associado)
+                                      }
+                                    >
+                                      Ver pagamentos
+                                    </Botao>
+                                    {anuidade.status === "PENDENTE" ? (
+                                      <Botao
+                                        size="compact"
+                                        aria-label={`Pagar anuidade de ${associado.nome}`}
+                                        onClick={() =>
+                                          abrirPagamento(associado)
+                                        }
+                                      >
+                                        Pagar
+                                      </Botao>
+                                    ) : null}
+                                  </>
+                                ) : (
                                   <Botao
-                                    variant="tertiary"
+                                    variant="secondary"
                                     size="compact"
-                                    aria-label={`Ver pagamentos de ${associado.nome}`}
+                                    iconLeft="circle-plus"
+                                    aria-label={`Gerar anuidade de ${associado.nome}`}
+                                    loading={
+                                      gerarAnuidade.isPending &&
+                                      gerarAnuidade.variables?.associadoId ===
+                                        associado.id
+                                    }
+                                    disabled={gerarAnuidade.isPending}
                                     onClick={() =>
-                                      abrirHistoricoPagamentos(associado)
+                                      void gerarAnuidadeDoAssociado(associado)
                                     }
                                   >
-                                    Ver pagamentos
+                                    Gerar anuidade
                                   </Botao>
-                                  {(!anuidade ||
-                                    anuidade.status === "PENDENTE") ? (
-                                    <Botao
-                                      size="compact"
-                                      aria-label={`Pagar anuidade de ${associado.nome}`}
-                                      onClick={() => abrirPagamento(associado)}
-                                    >
-                                      Pagar
-                                    </Botao>
-                                  ) : null}
-                                </>
+                                )
                               ) : null}
                             </div>
                           </Celula>

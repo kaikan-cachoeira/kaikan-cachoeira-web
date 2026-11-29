@@ -305,6 +305,41 @@ describe("demo associados", () => {
     ).toBe(true);
   });
 
+  it("gera anuidade de um titular para a configuração informada", async () => {
+    const resposta = await demoAdapter({
+      url: "/anuidades/associados/2",
+      method: "post",
+      data: JSON.stringify({ idConfAnuidade: 3, valor: 210 }),
+    });
+    const historico = await demoAdapter({
+      url: "/associados/2/pagamentos",
+      method: "get",
+      params: { ano: 2028 },
+    });
+
+    expect(resposta.status).toBe(201);
+    expect(historico.data.anuidade).toMatchObject({
+      valor: 210,
+      totalPago: 0,
+      status: "PENDENTE",
+    });
+  });
+
+  it("recusa gerar anuidade que já existe", async () => {
+    await expect(
+      demoAdapter({
+        url: "/anuidades/associados/2",
+        method: "post",
+        data: JSON.stringify({ idConfAnuidade: 3, valor: 210 }),
+      }),
+    ).rejects.toMatchObject({
+      response: {
+        status: 409,
+        data: { codigo: "ANUIDADE_JA_EXISTE" },
+      },
+    });
+  });
+
   it("rejeita ano inválido na configuração", async () => {
     await expect(
       demoAdapter({
