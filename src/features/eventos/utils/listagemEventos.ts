@@ -40,7 +40,7 @@ export function ordenarEventos(eventos: Evento[]): Evento[] {
 export function paginarEventos(
   eventos: Evento[],
   page = 1,
-  pageSize = 8,
+  pageSize = 10,
 ): RespostaEventos {
   const tamanhoPagina = Math.max(1, pageSize);
   const total = eventos.length;
@@ -65,6 +65,6 @@ export function montarRespostaEventos(
   return paginarEventos(
     ordenarEventos(filtrados),
     params.page ?? 1,
-    params.pageSize ?? 8,
+    params.pageSize ?? 10,
   );
 }

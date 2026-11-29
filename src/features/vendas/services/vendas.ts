@@ -1,5 +1,5 @@
 import api from "@/shared/api/cliente";
-import { fimDoDiaISO, inicioDoDiaISO } from "@/features/eventos/utils/datas";
+import { fimDoDiaISO, inicioDoDiaISO } from "@/features/eventos";
 import type {
   CriarVendaPayload,
   ItemVendaPayload,
@@ -69,7 +69,7 @@ export async function listarVendas(
   params: ParametrosVendas,
 ): Promise<RespostaVendas> {
   if (!params.eventId) {
-    return { items: [], page: 1, pageSize: params.pageSize || 8, total: 0, totalPages: 0 };
+    return { items: [], page: 1, pageSize: params.pageSize || 10, total: 0, totalPages: 0 };
   }
 
   const { data } = await api.get<PaginaApi<VendaApi>>(
@@ -81,7 +81,7 @@ export async function listarVendas(
         dataHoraFim: params.to ? fimDoDiaISO(params.to) : undefined,
         cancelada: params.cancelada,
         page: Math.max(0, (params.page || 1) - 1),
-        size: params.pageSize || 8,
+        size: params.pageSize || 10,
       },
     },
   );

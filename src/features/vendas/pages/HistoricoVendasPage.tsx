@@ -12,6 +12,8 @@ import HistoricoVendasView from "../components/HistoricoVendasView";
 import ResumoVenda from "../components/ResumoVenda";
 import styles from "./Vendas.module.css";
 import BotaoVoltar from "@/shared/components/BotaoVoltar/BotaoVoltar";
+import { PERMISSOES, temPermissao } from "@/shared/permissoes/permissoes";
+import { usePermissoes } from "@/shared/permissoes/usePermissoes";
 
 const TABS = [
   { to: "/registro-vendas", label: "Registro de vendas", end: true },
@@ -33,6 +35,8 @@ export default function HistoricoVendasPage() {
     totalComDescontoDosItens,
     subtitle,
   } = useVendas();
+  const permissoes = usePermissoes();
+  const podeVerEventos = temPermissao(permissoes, PERMISSOES.eventosMenu);
 
   return (
     <div className={styles.page}>
@@ -51,12 +55,18 @@ export default function HistoricoVendasPage() {
           <Abas items={TABS} label="Seções do registro de venda" />
           <EstadoVazio
             title="Nenhum evento em andamento."
-            description="Inicie um evento para consultar o histórico de vendas do PDV."
+            description={
+              podeVerEventos
+                ? "Inicie um evento para consultar o histórico de vendas do PDV."
+                : "O evento em andamento é iniciado por quem tem acesso à área de Eventos. Quando houver um, o histórico fica disponível aqui."
+            }
             icon="calendar"
             action={
-              <Botao as={Link} to="/eventos">
-                Ir para eventos
-              </Botao>
+              podeVerEventos ? (
+                <Botao as={Link} to="/eventos">
+                  Ir para eventos
+                </Botao>
+              ) : undefined
             }
           />
         </div>
@@ -64,7 +74,7 @@ export default function HistoricoVendasPage() {
         <div className={styles.layout}>
           <div className={styles.main}>
             <Abas items={TABS} label="Seções do registro de venda" />
-            <HistoricoVendasView eventId={event.id} pageSize={8} />
+            <HistoricoVendasView eventId={event.id} pageSize={10} />
           </div>
           <ResumoVenda
             onConfirm={confirmSale}

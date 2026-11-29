@@ -9,6 +9,7 @@ export {
   useEventoMutations,
   useEventoProdutosQuery,
   useEventoQuery,
+  useEventosListaCompletaQuery,
   useEventos,
   useEventosQuery,
   useRelatorioEventoQuery,
@@ -19,6 +20,7 @@ export {
   rotuloTipoEvento,
   varianteStatus,
 } from "./utils/statusEvento";
+export { fimDoDiaISO, inicioDoDiaISO } from "./utils/datas";
 export type {
   AdicionarProdutoCardapioPayload,
   AtualizarEventoPayload,

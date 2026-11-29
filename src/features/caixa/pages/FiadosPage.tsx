@@ -11,11 +11,17 @@ import {
 } from "@/shared/components/Estado/Estado";
 import { useFiados } from "../hooks/useFiados";
 import type { Fiado } from "../models";
-import { formatarMoeda, formatarHoraHoje } from "@/shared/lib/formatacao";
+import {
+  formatarHoraHoje,
+  formatarMoeda,
+  formatarNumero,
+} from "@/shared/lib/formatacao";
 import PainelLancamentoCaixa from "../components/PainelLancamentoCaixa";
 import QuitarFiadoModal from "../components/QuitarFiadoModal";
 import styles from "./Caixa.module.css";
 import BotaoVoltar from "@/shared/components/BotaoVoltar/BotaoVoltar";
+import { PERMISSOES, temPermissao } from "@/shared/permissoes/permissoes";
+import { usePermissoes } from "@/shared/permissoes/usePermissoes";
 
 const STATUS_OPTIONS = [
   { value: "", label: "Todos" },
@@ -37,6 +43,9 @@ export default function FiadosPage() {
     fiados,
     tabs,
   } = useFiados();
+  const totaisFiados = fiadosQuery.data;
+  const permissoes = usePermissoes();
+  const podeVerEventos = temPermissao(permissoes, PERMISSOES.eventosMenu);
 
   if (eventLoading) {
     return <EstadoCarregando message="Carregando caixa..." />;
@@ -51,12 +60,18 @@ export default function FiadosPage() {
         />
         <EstadoVazio
           title="Nenhum evento em andamento."
-          description="Inicie um evento para consultar os fiados."
+          description={
+            podeVerEventos
+              ? "Inicie um evento para consultar os fiados."
+              : "O evento em andamento é iniciado por quem tem acesso à área de Eventos. Quando houver um, os fiados ficam disponíveis aqui."
+          }
           icon="cash"
           action={
-            <Botao as={Link} to="/eventos">
-              Ir para eventos
-            </Botao>
+            podeVerEventos ? (
+              <Botao as={Link} to="/eventos">
+                Ir para eventos
+              </Botao>
+            ) : undefined
           }
         />
       </div>
@@ -81,7 +96,7 @@ export default function FiadosPage() {
         />
         <EstatisticaCard
           label="Fiados em aberto"
-          value={formatarMoeda(summary.fiadosEmAberto)}
+          value={formatarMoeda(totaisFiados?.openAmount ?? summary.fiadosEmAberto)}
         />
       </section>
 

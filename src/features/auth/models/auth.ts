@@ -1,5 +1,6 @@
 export interface Usuario {
   nome: string;
+  email: string;
   cargo: string;
   permissoes: string[]
 }
@@ -10,6 +11,8 @@ export interface Sessao {
   usuario: Usuario;
 }
 
+export type TokensRenovados = Pick<Sessao, "accessToken" | "refreshToken">;
+
 export interface Credenciais {
   email: string;
   senha: string;
@@ -18,4 +21,8 @@ export interface Credenciais {
 export interface RedefinirSenhaPayload {
   token?: string;
   novaSenha: string;
+}
+
+export interface RedefinirEmailPayload {
+  token?: string;
 }

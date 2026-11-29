@@ -32,7 +32,7 @@ export default function LoteMovimentacoesPage() {
     Number.isFinite(loteIdNumero) ? loteIdNumero : undefined,
     {
     page,
-    pageSize: 6,
+    pageSize: 10,
     },
   );
 
