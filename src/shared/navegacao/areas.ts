@@ -24,6 +24,14 @@ export const AREAS: readonly Area[] = [
     menu: true,
   },
   {
+    id: "associados",
+    path: "/associados",
+    label: "Associados",
+    icon: "users",
+    permissao: PERMISSOES.associadosMenu,
+    menu: true,
+  },
+  {
     id: "estoque",
     path: "/estoque",
     label: "Estoque",

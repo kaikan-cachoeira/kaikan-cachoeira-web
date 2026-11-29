@@ -74,7 +74,7 @@ export default function HistoricoVendasPage() {
         <div className={styles.layout}>
           <div className={styles.main}>
             <Abas items={TABS} label="Seções do registro de venda" />
-            <HistoricoVendasView eventId={event.id} pageSize={8} />
+            <HistoricoVendasView eventId={event.id} pageSize={10} />
           </div>
           <ResumoVenda
             onConfirm={confirmSale}

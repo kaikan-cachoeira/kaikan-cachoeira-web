@@ -109,8 +109,8 @@ describe("areasDoMenu", () => {
     ]);
   });
 
-  it("exibe as sete áreas para o administrador", () => {
-    expect(areasDoMenu(ADMINISTRADOR)).toHaveLength(7);
+  it("exibe as oito áreas para o administrador", () => {
+    expect(areasDoMenu(ADMINISTRADOR)).toHaveLength(8);
   });
 
   it("mantém apenas Início sem permissões", () => {

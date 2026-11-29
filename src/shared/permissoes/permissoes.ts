@@ -6,6 +6,8 @@ export const PERMISSOES = {
   caixaMenu: "CAIXA_MENU",
   relatoriosMenu: "RELATORIOS_MENU",
   dashboardMenu: "DASHBOARD_MENU",
+  associadosMenu: "ASSOCIADOS_MENU",
+  associadosLeitura: "ASSOCIADOS_LEITURA",
   eventosLeitura: "EVENTOS_LEITURA",
   produtosLeitura: "PRODUTOS_LEITURA",
   cardapioEventoLeitura: "CARDAPIO_EVENTO_LEITURA",

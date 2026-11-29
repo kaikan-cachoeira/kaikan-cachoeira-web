@@ -283,7 +283,7 @@ export function useVendas({ carregarCardapio = false }: UseVendasOptions = {}) {
   };
 }
 
-export function useHistoricoVendas(eventId?: number, pageSize = 8) {
+export function useHistoricoVendas(eventId?: number, pageSize = 10) {
   const { addToast } = useToast();
   const [searchDraft, setSearchDraft] = useState("");
   const [search, setSearch] = useState("");

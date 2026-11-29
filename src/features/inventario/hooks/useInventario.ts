@@ -242,7 +242,7 @@ export function useInventario() {
     () => ({
       search,
       page,
-      pageSize: 6,
+      pageSize: 10,
       stock: stock || undefined,
       categoryIds: selectedCategories.length
         ? selectedCategories.join(",")

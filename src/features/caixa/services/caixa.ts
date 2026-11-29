@@ -77,7 +77,7 @@ export async function listarCaixa(
     return {
       items: [],
       page: 1,
-      pageSize: params.pageSize || 6,
+      pageSize: params.pageSize || 10,
       total: 0,
       totalPages: 0,
       summary: {
@@ -98,7 +98,7 @@ export async function listarCaixa(
       tipo: params.tipo,
       formaPagamento: params.formaPagamento,
       page: Math.max(0, (params.page || 1) - 1),
-      size: params.pageSize || 6,
+      size: params.pageSize || 10,
     },
   });
 

@@ -103,7 +103,7 @@ export function useCaixa() {
     () => ({
       eventId: eventoQuery.data?.id,
       page,
-      pageSize: 6,
+      pageSize: 10,
       tipo: type || undefined,
       formaPagamento: payment || undefined,
     }),

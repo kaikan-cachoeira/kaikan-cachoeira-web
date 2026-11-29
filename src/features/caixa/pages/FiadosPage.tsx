@@ -98,12 +98,6 @@ export default function FiadosPage() {
           label="Fiados em aberto"
           value={formatarMoeda(totaisFiados?.openAmount ?? summary.fiadosEmAberto)}
         />
-        <EstatisticaCard
-          label="Fiados pendentes"
-          value={formatarNumero(
-            totaisFiados?.pendingCount ?? summary.quantidadeFiadosEmAberto,
-          )}
-        />
       </section>
 
       <div className={styles.layout}>
