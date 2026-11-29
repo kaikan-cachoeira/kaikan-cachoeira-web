@@ -26,6 +26,13 @@ interface Atalho {
 
 const ATALHOS: Atalho[] = [
   {
+    title: "Associados",
+    description: "Gerencie associados e acompanhe o status das anuidades.",
+    to: "/associados",
+    icon: "users",
+    permissao: PERMISSOES.associadosMenu,
+  },
+  {
     title: "Estoque",
     description: "Consulte e gerencie os itens disponíveis em estoque.",
     to: "/estoque",
