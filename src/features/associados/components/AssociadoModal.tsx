@@ -9,6 +9,7 @@ import ControleSegmentado from "@/shared/components/Formulario/ControleSegmentad
 import Icone from "@/shared/components/Icone/Icone";
 import { mensagemErro } from "@/shared/api/erros";
 import { useToast } from "@/shared/components/Toast/ToastProvider";
+import { formatarTelefone } from "@/shared/lib/formatacao";
 import type {
   Associado,
   SalvarAssociadoPayload,
@@ -67,7 +68,7 @@ export default function AssociadoModal({
     mode: "onTouched",
     defaultValues: {
       nome: associado?.nome ?? "",
-      numeroContato: associado?.numeroContato ?? "",
+      numeroContato: formatarTelefone(associado?.numeroContato ?? ""),
       dataNascimento: associado?.dataNascimento ?? "",
       tipo: associado?.tipo ?? "TITULAR",
       titularId:
@@ -180,14 +181,10 @@ export default function AssociadoModal({
           })}
         />
         <div className={styles.twoColumns}>
-          <Entrada
-            id="associado-contato"
-            label="Número de contato"
-            type="tel"
-            placeholder="(00) 00000-0000"
-            required
-            error={errors.numeroContato?.message}
-            {...register("numeroContato", {
+          <Controller
+            name="numeroContato"
+            control={control}
+            rules={{
               required: "Informe o número de contato.",
               validate: (value) => {
                 const digitos = value.replace(/\D/g, "").length;
@@ -197,7 +194,26 @@ export default function AssociadoModal({
                   "Informe um número de contato válido."
                 );
               },
-            })}
+            }}
+            render={({ field }) => (
+              <Entrada
+                id="associado-contato"
+                label="Número de contato"
+                type="tel"
+                inputMode="numeric"
+                placeholder="(00) 00000-0000"
+                maxLength={15}
+                required
+                error={errors.numeroContato?.message}
+                value={field.value}
+                onBlur={field.onBlur}
+                name={field.name}
+                ref={field.ref}
+                onChange={(event) => {
+                  field.onChange(formatarTelefone(event.target.value));
+                }}
+              />
+            )}
           />
           <Entrada
             id="associado-data-nascimento"
