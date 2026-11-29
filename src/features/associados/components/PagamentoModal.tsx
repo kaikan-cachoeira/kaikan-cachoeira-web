@@ -73,7 +73,6 @@ export default function PagamentoModal({
       onClose={isPending ? undefined : onClose}
       showClose={!isPending}
       closeOnOverlay={!isPending}
-      size="small"
       footer={
         <>
           <Botao
