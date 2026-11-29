@@ -7,6 +7,7 @@ import type {
 import {
   atualizarAssociado,
   criarAssociado,
+  excluirAssociado,
   listarAssociados,
   listarTitulares,
 } from "../services/associados";
@@ -52,8 +53,17 @@ export function useAssociadoMutations() {
     },
   });
 
+  const excluir = useMutation({
+    mutationFn: (id: number) => excluirAssociado(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.associados });
+      queryClient.invalidateQueries({ queryKey: queryKeys.anuidades });
+    },
+  });
+
   return {
     criarAssociado: criar,
     atualizarAssociado: atualizar,
+    excluirAssociado: excluir,
   };
 }

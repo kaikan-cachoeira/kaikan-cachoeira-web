@@ -1,3 +1,4 @@
+import { useState } from "react";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import BarraPesquisa from "@/shared/components/BarraPesquisa/BarraPesquisa";
 import PainelFiltros from "@/shared/components/Filtros/PainelFiltros";
@@ -6,6 +7,7 @@ import Entrada from "@/shared/components/Formulario/Entrada";
 import Botao from "@/shared/components/Botao/Botao";
 import Etiqueta from "@/shared/components/Etiqueta/Etiqueta";
 import Paginacao from "@/shared/components/Paginacao/Paginacao";
+import ConfirmacaoDialog from "@/shared/components/ConfirmacaoDialog/ConfirmacaoDialog";
 import {
   Tabela,
   Cabecalho,
@@ -25,6 +27,7 @@ import { mensagemErro } from "@/shared/api/erros";
 import type { Associado, StatusAnuidade, TipoAssociado } from "../models";
 import { calcularIdade, formatarDataNascimento } from "../utils/idade";
 import { useAssociadosPagina } from "../hooks/useAssociadosPagina";
+import { useAssociadoMutations } from "../hooks/useAssociados";
 import { useGerarAnuidadeMutation } from "../hooks/useAnuidades";
 import AssociadoModal from "../components/AssociadoModal";
 import AnuidadesModal from "../components/AnuidadesModal";
@@ -103,8 +106,26 @@ export default function AssociadosPage() {
 
   const { addToast } = useToast();
   const gerarAnuidade = useGerarAnuidadeMutation();
+  const { excluirAssociado } = useAssociadoMutations();
+  const [associadoParaExcluir, setAssociadoParaExcluir] =
+    useState<Associado | null>(null);
 
   const { data, isLoading, isError, refetch } = associadosQuery;
+
+  async function confirmarExclusao() {
+    if (!associadoParaExcluir) return;
+
+    try {
+      await excluirAssociado.mutateAsync(associadoParaExcluir.id);
+      addToast("Associado excluído.");
+      setAssociadoParaExcluir(null);
+    } catch (error) {
+      addToast(
+        mensagemErro(error, "Não foi possível excluir o associado."),
+        "error",
+      );
+    }
+  }
 
   async function gerarAnuidadeDoAssociado(associado: Associado) {
     if (!configuracaoSelecionada) return;
@@ -412,6 +433,17 @@ export default function AssociadosPage() {
                                   </Botao>
                                 )
                               ) : null}
+                              <Botao
+                                variant="danger"
+                                size="compact"
+                                iconLeft="trash"
+                                aria-label={`Excluir ${associado.nome}`}
+                                onClick={() =>
+                                  setAssociadoParaExcluir(associado)
+                                }
+                              >
+                                Excluir
+                              </Botao>
                             </div>
                           </Celula>
                         </Linha>
@@ -495,6 +527,23 @@ export default function AssociadosPage() {
           associado={fluxoPagamentos.associado}
           configuracao={configuracaoSelecionada}
           onClose={fecharFluxoPagamentos}
+        />
+      ) : null}
+      {associadoParaExcluir ? (
+        <ConfirmacaoDialog
+          title="Excluir associado"
+          message={
+            associadoParaExcluir.tipo === "TITULAR"
+              ? `As anuidades e os dependentes de ${associadoParaExcluir.nome} também serão excluídos. Esta ação não pode ser desfeita.`
+              : `As anuidades de ${associadoParaExcluir.nome} também serão excluídas. Esta ação não pode ser desfeita.`
+          }
+          confirmLabel="Excluir associado"
+          destructive
+          loading={excluirAssociado.isPending}
+          onConfirm={confirmarExclusao}
+          onCancel={() => {
+            if (!excluirAssociado.isPending) setAssociadoParaExcluir(null);
+          }}
         />
       ) : null}
     </div>

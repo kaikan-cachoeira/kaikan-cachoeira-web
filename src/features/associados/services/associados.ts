@@ -117,3 +117,7 @@ export async function atualizarAssociado(
   );
   return paraAssociado(data);
 }
+
+export async function excluirAssociado(id: number): Promise<void> {
+  await api.delete(`/associados/${id}`);
+}

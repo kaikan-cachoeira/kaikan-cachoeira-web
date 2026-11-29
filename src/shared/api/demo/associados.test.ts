@@ -121,6 +121,50 @@ describe("demo associados", () => {
     });
   });
 
+  it("exclui associado sem pagamentos", async () => {
+    const criado = await demoAdapter({
+      url: "/associados",
+      method: "post",
+      data: JSON.stringify({
+        nome: "Excluir Sem Pagamento",
+        numeroContato: "(11) 93333-4444",
+        dataNascimento: "2012-02-10",
+        tipo: "DEPENDENTE",
+        titularId: 2,
+      }),
+    });
+
+    const exclusao = await demoAdapter({
+      url: `/associados/${criado.data.id}`,
+      method: "delete",
+    });
+
+    const pagina = await demoAdapter({
+      url: "/associados",
+      method: "get",
+      params: { q: "Excluir Sem Pagamento", size: 100 },
+    });
+
+    expect(exclusao.status).toBe(204);
+    expect(pagina.data.itens).toHaveLength(0);
+  });
+
+  it("recusa excluir associado com pagamentos", async () => {
+    await expect(
+      demoAdapter({
+        url: "/associados/1",
+        method: "delete",
+      }),
+    ).rejects.toMatchObject({
+      response: {
+        status: 409,
+        data: {
+          codigo: "ASSOCIADO_COM_PAGAMENTOS",
+        },
+      },
+    });
+  });
+
   it("rejeita dependente sem titular", async () => {
     await expect(
       demoAdapter({

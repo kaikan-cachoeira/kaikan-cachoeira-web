@@ -749,6 +749,52 @@ function salvarAssociado(
   return paraAssociadoDoAno(associadoSalvo, db, ano);
 }
 
+function excluirAssociadoDoBanco(db: DadosAssociadosDemo, id: number): void {
+  const associado = db.associados.find((item) => item.id === id);
+  if (!associado) {
+    throw new FalhaAssociadoDemo(
+      404,
+      "ASSOCIADO_NAO_ENCONTRADO",
+      "Associado não encontrado.",
+    );
+  }
+
+  const idsAssociados = new Set<number>([id]);
+  if (associado.tipo === "TITULAR") {
+    db.associados.forEach((item) => {
+      if (item.tipo === "DEPENDENTE" && item.titularId === id) {
+        idsAssociados.add(item.id);
+      }
+    });
+  }
+
+  const idsAnuidades = new Set(
+    db.anuidades
+      .filter((anuidade) => idsAssociados.has(anuidade.associadoId))
+      .map((anuidade) => anuidade.id),
+  );
+
+  if (
+    db.pagamentos.some((pagamento) => idsAnuidades.has(pagamento.anuidadeId))
+  ) {
+    throw new FalhaAssociadoDemo(
+      409,
+      "ASSOCIADO_COM_PAGAMENTOS",
+      "Não é possível excluir este associado porque existem pagamentos vinculados às suas anuidades.",
+    );
+  }
+
+  db.pagamentos = db.pagamentos.filter(
+    (pagamento) => !idsAnuidades.has(pagamento.anuidadeId),
+  );
+  db.anuidades = db.anuidades.filter(
+    (anuidade) => !idsAssociados.has(anuidade.associadoId),
+  );
+  db.associados = db.associados.filter(
+    (item) => !idsAssociados.has(item.id),
+  );
+}
+
 export function filtrarAssociados(
   db: DadosAssociadosDemo,
   params: ParametrosAssociadosDemo,
@@ -890,6 +936,8 @@ export function rotearAssociadosDemo({
     method === "delete" && /^\/anuidades\/configuracoes\/\d+$/.test(path);
   const rotaCriarAssociado = method === "post" && path === "/associados";
   const rotaAtualizarAssociado = method === "put" && /^\/associados\/\d+$/.test(path);
+  const rotaExcluirAssociado =
+    method === "delete" && /^\/associados\/\d+$/.test(path);
   const rotaGerarAnuidade =
     method === "post" && /^\/anuidades\/associados\/\d+$/.test(path);
   const rotaHistoricoPagamentos =
@@ -911,6 +959,7 @@ export function rotearAssociadosDemo({
     !rotaExcluirConfiguracao &&
     !rotaCriarAssociado &&
     !rotaAtualizarAssociado &&
+    !rotaExcluirAssociado &&
     !rotaGerarAnuidade &&
     !rotaHistoricoPagamentos &&
     !rotaIsentarAnuidade &&
@@ -1058,6 +1107,21 @@ export function rotearAssociadosDemo({
         excluirConfiguracaoDoBanco(db, id);
         salvarJSON(STORAGE_KEY, db);
         return { data: { ok: true }, status: 200 };
+      }
+
+      if (rotaExcluirAssociado) {
+        const idMatch = path.match(/^\/associados\/(\d+)$/);
+        const id = idMatch ? Number(idMatch[1]) : undefined;
+        if (id === undefined) {
+          throw new FalhaAssociadoDemo(
+            404,
+            "ASSOCIADO_NAO_ENCONTRADO",
+            "Associado não encontrado.",
+          );
+        }
+        excluirAssociadoDoBanco(db, id);
+        salvarJSON(STORAGE_KEY, db);
+        return { data: null, status: 204 };
       }
 
       const idMatch = path.match(/^\/associados\/(\d+)$/);
