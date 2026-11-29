@@ -50,7 +50,7 @@ export const AREAS: readonly Area[] = [
   {
     id: "caixa",
     path: "/caixa",
-    label: "Caixa",
+    label: "Caixa de fichas",
     icon: "cash",
     permissao: PERMISSOES.caixaMenu,
     menu: true,
