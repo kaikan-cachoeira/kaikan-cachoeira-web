@@ -47,7 +47,7 @@ export default function HistoricoPagamentosModal({
   const { addToast } = useToast();
   const historicoQuery = usePagamentosAnuidadeQuery(associado.id, confAnuidadeId);
   const configuracoesQuery = useConfiguracoesAnuidadeQuery();
-  const { excluirPagamento, alterarIsencao } =
+  const { excluirPagamento, isentarAnuidade, revogarIsencao } =
     usePagamentoAnuidadeMutations();
   const isLoading =
     historicoQuery.isLoading || configuracoesQuery.isLoading;
@@ -64,6 +64,7 @@ export default function HistoricoPagamentosModal({
   const pagamentos = historico?.pagamentos ?? [];
   const podeAlterarIsencao =
     associado.tipo === "TITULAR" &&
+    anuidade !== null &&
     configuracao !== undefined &&
     historico !== undefined;
   const podeRegistrar =
@@ -72,7 +73,8 @@ export default function HistoricoPagamentosModal({
     historico !== undefined &&
     (!anuidade || anuidade.status === "PENDENTE");
   const isDeleting = excluirPagamento.isPending;
-  const isChangingIsencao = alterarIsencao.isPending;
+  const isChangingIsencao =
+    isentarAnuidade.isPending || revogarIsencao.isPending;
   const isProcessing = isDeleting || isChangingIsencao;
   const isIsento = anuidade?.status === "ISENTO";
   const podeIsentar =
@@ -94,14 +96,14 @@ export default function HistoricoPagamentosModal({
   }
 
   async function confirmarAlteracaoIsencao() {
-    if (!acaoIsencao || !configuracao) return;
+    if (!acaoIsencao || !anuidade) return;
     const isento = acaoIsencao === "isentar";
     try {
-      await alterarIsencao.mutateAsync({
-        associadoId: associado.id,
-        configuracaoId: configuracao.id,
-        isento,
-      });
+      if (isento) {
+        await isentarAnuidade.mutateAsync(anuidade.id);
+      } else {
+        await revogarIsencao.mutateAsync(anuidade.id);
+      }
       setAcaoIsencao(null);
       addToast(
         isento ? "Anuidade marcada como isenta." : "Isenção removida.",

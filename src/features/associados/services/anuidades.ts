@@ -1,8 +1,5 @@
-// Contrato provisório: o backend ainda não implementa estes endpoints.
 import api from "@/shared/api/cliente";
 import type {
-  AnuidadeAssociado,
-  AlterarIsencaoPayload,
   ConfiguracaoAnuidade,
   HistoricoPagamentos,
   PagamentoAnuidade,
@@ -94,12 +91,12 @@ export async function excluirPagamentoAnuidade(associadoId: number, pagamentoId:
   await api.delete(`/associados/${associadoId}/pagamentos/${pagamentoId}`);
 }
 
-export async function alterarIsencaoAnuidade(
-  payload: AlterarIsencaoPayload,
-): Promise<AnuidadeAssociado> {
-  const { data } = await api.put<AnuidadeAssociado>(
-    `/associados/${payload.associadoId}/anuidades/${payload.configuracaoId}/isencao`,
-    { isento: payload.isento },
-  );
-  return data;
+export async function isentarAnuidade(anuidadeId: number): Promise<void> {
+  await api.patch(`/anuidades/${anuidadeId}/isencao`);
+}
+
+export async function revogarIsencaoAnuidade(
+  anuidadeId: number,
+): Promise<void> {
+  await api.delete(`/anuidades/${anuidadeId}/isencao`);
 }

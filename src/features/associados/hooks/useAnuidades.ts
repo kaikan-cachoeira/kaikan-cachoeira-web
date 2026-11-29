@@ -1,19 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { comporChave, queryKeys } from "@/shared/query/keys";
 import type {
-  AlterarIsencaoPayload,
   RegistrarPagamentoPayload,
   SalvarConfiguracaoAnuidadePayload,
 } from "../models";
 import {
   atualizarConfiguracaoAnuidade,
-  alterarIsencaoAnuidade,
   criarConfiguracaoAnuidade,
   excluirConfiguracaoAnuidade,
   excluirPagamentoAnuidade,
+  isentarAnuidade,
   listarPagamentosAnuidade,
   listarConfiguracoesAnuidade,
   registrarPagamentoAnuidade,
+  revogarIsencaoAnuidade,
 } from "../services/anuidades";
 
 export function useConfiguracoesAnuidadeQuery() {
@@ -108,11 +108,20 @@ export function usePagamentoAnuidadeMutations() {
     onSuccess: invalidarConsultas,
   });
 
-  const alterarIsencao = useMutation({
-    mutationFn: (payload: AlterarIsencaoPayload) =>
-      alterarIsencaoAnuidade(payload),
+  const isentar = useMutation({
+    mutationFn: (anuidadeId: number) => isentarAnuidade(anuidadeId),
     onSuccess: invalidarConsultas,
   });
 
-  return { registrarPagamento, excluirPagamento, alterarIsencao };
+  const revogarIsencao = useMutation({
+    mutationFn: (anuidadeId: number) => revogarIsencaoAnuidade(anuidadeId),
+    onSuccess: invalidarConsultas,
+  });
+
+  return {
+    registrarPagamento,
+    excluirPagamento,
+    isentarAnuidade: isentar,
+    revogarIsencao,
+  };
 }
