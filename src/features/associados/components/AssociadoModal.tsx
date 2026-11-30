@@ -220,12 +220,10 @@ export default function AssociadoModal({
             label="Data de nascimento"
             type="date"
             max={hoje}
-            required
             error={errors.dataNascimento?.message}
             {...register("dataNascimento", {
-              required: "Informe a data de nascimento.",
               validate: (value) =>
-                value <= hoje || "A data de nascimento não pode ser futura.",
+                !value || value <= hoje || "A data de nascimento não pode ser futura.",
             })}
           />
         </div>
