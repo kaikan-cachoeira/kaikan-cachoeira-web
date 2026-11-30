@@ -47,14 +47,16 @@ export default function ResumoVenda({
                     ) : null}
                   </span>
                 </div>
-                <SeletorQuantidade
-                  size="small"
-                  value={item.quantity}
-                  min={1}
-                  max={item.availableQuantity ?? undefined}
-                  onChange={(next) => definirQuantidade(item.menuItemId, next)}
-                  label={`quantidade de ${item.name}`}
-                />
+                <div className={styles.itemQuantity}>
+                  <SeletorQuantidade
+                    size="small"
+                    value={item.quantity}
+                    min={1}
+                    max={item.availableQuantity ?? undefined}
+                    onChange={(next) => definirQuantidade(item.menuItemId, next)}
+                    label={`quantidade de ${item.name}`}
+                  />
+                </div>
                 <button
                   type="button"
                   className={styles.remove}
