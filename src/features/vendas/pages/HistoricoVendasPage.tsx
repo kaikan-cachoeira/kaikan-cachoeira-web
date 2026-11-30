@@ -16,7 +16,7 @@ import { PERMISSOES, temPermissao } from "@/shared/permissoes/permissoes";
 import { usePermissoes } from "@/shared/permissoes/usePermissoes";
 
 const TABS = [
-  { to: "/registro-vendas", label: "Registro de vendas", end: true },
+  { to: "/registro-vendas", label: "Registrar vendas", end: true },
   { to: "/registro-vendas/historico", label: "Histórico de vendas" },
 ];
 
@@ -74,7 +74,7 @@ export default function HistoricoVendasPage() {
         <div className={styles.layout}>
           <div className={styles.main}>
             <Abas items={TABS} label="Seções do registro de venda" />
-            <HistoricoVendasView eventId={event.id} pageSize={8} />
+            <HistoricoVendasView eventId={event.id} pageSize={10} />
           </div>
           <ResumoVenda
             onConfirm={confirmSale}

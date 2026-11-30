@@ -1,5 +1,6 @@
 export interface Usuario {
   nome: string;
+  email: string;
   cargo: string;
   permissoes: string[]
 }
@@ -20,4 +21,8 @@ export interface Credenciais {
 export interface RedefinirSenhaPayload {
   token?: string;
   novaSenha: string;
+}
+
+export interface RedefinirEmailPayload {
+  token?: string;
 }

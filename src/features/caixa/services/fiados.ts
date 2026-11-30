@@ -112,7 +112,7 @@ function filtrarPorBusca(items: Fiado[], search?: string): Fiado[] {
   );
 }
 
-function paginarFiados(items: Fiado[], page = 1, pageSize = 8): Paginado<Fiado> {
+function paginarFiados(items: Fiado[], page = 1, pageSize = 10): Paginado<Fiado> {
   const tamanhoPagina = Math.max(1, pageSize);
   const total = items.length;
   const totalPages = total === 0 ? 1 : Math.ceil(total / tamanhoPagina);
@@ -180,7 +180,7 @@ export async function listarFiados(
         params: {
           situacao: mapearSituacaoApi(params.status),
           page: Math.max(0, (params.page || 1) - 1),
-          size: params.pageSize || 6,
+          size: params.pageSize || 10,
         },
       },
     );
@@ -193,7 +193,7 @@ export async function listarFiados(
     return {
       items: [],
       page: 1,
-      pageSize: params.pageSize || 8,
+      pageSize: params.pageSize || 10,
       total: 0,
       totalPages: 1,
       pendingCount: 0,

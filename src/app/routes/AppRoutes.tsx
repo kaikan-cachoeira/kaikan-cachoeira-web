@@ -9,24 +9,28 @@ import {
   ConfirmacaoRecuperacaoPage,
   LoginPage,
   NovaSenhaPage,
+  RedefinicaoEmailPage,
   RecuperarSenhaPage,
   SenhaAlteradaPage,
 } from "@/features/auth";
 import { HomePage } from "@/features/home";
 import { InventarioPage, LoteMovimentacoesPage } from "@/features/inventario";
 import { DoacoesPage } from "@/features/doacoes";
+import { AssociadosPage } from "@/features/associados";
 import {
   EventoCardapioPage,
   EventoDetalhesPage,
   EventosPage,
 } from "@/features/eventos";
 import {
+  ClimaVendas,
   EventoVendasPage,
   HistoricoVendasPage,
   RegistroVendasPage,
 } from "@/features/vendas";
 import { CaixaPage, FiadosGeraisPage, FiadosPage } from "@/features/caixa";
 import { RelatorioGeralPage } from "@/features/relatorio";
+import { PerfilPage } from "@/features/perfil";
 
 export default function AppRoutes() {
   return (
@@ -38,7 +42,11 @@ export default function AppRoutes() {
           path="/confirmacao-recuperacao"
           element={<ConfirmacaoRecuperacaoPage />}
         />
+      </Route>
+
+      <Route element={<AuthLayout permitirAutenticado />}>
         <Route path="/redefinicao-senha" element={<NovaSenhaPage />} />
+        <Route path="/redefinicao-email" element={<RedefinicaoEmailPage />} />
         <Route path="/senha-alterada" element={<SenhaAlteradaPage />} />
       </Route>
 
@@ -47,6 +55,7 @@ export default function AppRoutes() {
           <Route element={<GuardaDeArea />}>
             <Route index element={<Navigate to="/inicio" replace />} />
             <Route path="/inicio" element={<HomePage />} />
+            <Route path="/associados" element={<AssociadosPage />} />
             <Route path="/estoque" element={<InventarioPage />} />
             <Route
               path="/estoque/:productId/lotes/:lotId/movimentacoes"
@@ -54,7 +63,16 @@ export default function AppRoutes() {
             />
             <Route path="/doacoes" element={<DoacoesPage />} />
             <Route path="/eventos" element={<EventosPage />} />
-            <Route path="/eventos/:id" element={<EventoDetalhesPage />} />
+            <Route
+              path="/eventos/:id"
+              element={
+                <EventoDetalhesPage
+                  renderClimaVendas={(evento) => (
+                    <ClimaVendas key={evento.id} evento={evento} />
+                  )}
+                />
+              }
+            />
             <Route
               path="/eventos/:id/cardapio"
               element={<EventoCardapioPage />}
@@ -81,6 +99,7 @@ export default function AppRoutes() {
               path="/em-definicao/relatorio-geral"
               element={<Navigate to="/relatorio-geral" replace />}
             />
+            <Route path="/perfil" element={<PerfilPage />} />
             <Route path="/em-definicao/:slug" element={<PaginaPendente />} />
             <Route path="*" element={<PaginaNaoEncontrada />} />
           </Route>

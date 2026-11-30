@@ -14,7 +14,6 @@ import type { Fiado } from "../models";
 import {
   formatarHoraHoje,
   formatarMoeda,
-  formatarNumero,
 } from "@/shared/lib/formatacao";
 import PainelLancamentoCaixa from "../components/PainelLancamentoCaixa";
 import QuitarFiadoModal from "../components/QuitarFiadoModal";
@@ -97,12 +96,6 @@ export default function FiadosPage() {
         <EstatisticaCard
           label="Fiados em aberto"
           value={formatarMoeda(totaisFiados?.openAmount ?? summary.fiadosEmAberto)}
-        />
-        <EstatisticaCard
-          label="Fiados pendentes"
-          value={formatarNumero(
-            totaisFiados?.pendingCount ?? summary.quantidadeFiadosEmAberto,
-          )}
         />
       </section>
 

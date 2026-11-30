@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { varianteStatus, type Evento } from "@/features/eventos";
+import { varianteStatus } from "@/features/eventos";
 import Botao from "@/shared/components/Botao/Botao";
 import {
   EstatisticaCard,
@@ -38,10 +38,6 @@ const TYPE_OPTIONS = [
   { value: "Reunião", label: "Reunião" },
 ];
 
-function obterLucro(event: Evento) {
-  return Number(event.metrics?.profit || 0);
-}
-
 function periodoLabel(from: string, to: string) {
   const formatDateInput = (value: string) =>
     formatarData(value ? `${value}T12:00:00` : value);
@@ -60,24 +56,26 @@ export default function RelatorioGeralPage() {
   const podeVerEstoque = temPermissao(permissoes, PERMISSOES.estoqueMenu);
   const podeVerDoacoes = temPermissao(permissoes, PERMISSOES.doacoesMenu);
   const {
-    eventosQuery,
+    anoAnuidade,
+    relatorioGeralQuery,
     produtosQuery,
+    associadosPendentesQuery,
     estoqueBaixoQuery,
     semEstoqueQuery,
     fiadosQuery,
     donationsQuery,
   } = useRelatorio({ from, to, types });
 
-  const events = eventosQuery.data || [];
-  const totals = events.reduce(
-    (sum, event) => ({
-      revenue: sum.revenue + Number(event.metrics?.revenue || 0),
-      costs: sum.costs + Number(event.metrics?.costs || 0),
-      profit: sum.profit + Number(event.metrics?.profit || 0),
-      sales: sum.sales + Number(event.metrics?.sales || 0),
-    }),
-    { revenue: 0, costs: 0, profit: 0, sales: 0 },
-  );
+  const report = relatorioGeralQuery.data;
+  const events = report?.itens || [];
+  const totals = {
+    revenue: report?.receitaTotal ?? 0,
+    costs: report?.custosTotais ?? 0,
+    profit: report?.lucroTotal ?? 0,
+    sales: report?.quantidadeVendas ?? 0,
+  };
+  const totalRegistros =
+    (report?.quantidadeEventos || 0) + (report?.quantidadeReunioes || 0);
 
   const chartEvents = [...events]
     .sort((a, b) => Date.parse(a.dataHoraInicio) - Date.parse(b.dataHoraInicio))
@@ -85,8 +83,8 @@ export default function RelatorioGeralPage() {
   const chartMax = Math.max(
     1,
     ...chartEvents.flatMap((event) => [
-      Number(event.metrics?.revenue || 0),
-      Number(event.metrics?.costs || 0),
+      event.receitaTotal,
+      event.custoTotal,
     ]),
   );
   const donations = donationsQuery.data?.items || [];
@@ -113,9 +111,76 @@ export default function RelatorioGeralPage() {
     setTypes([]);
   }
 
+  const associadosPendentesSection = (
+    <SecaoCard
+      title={`Associados com pagamento pendente (${anoAnuidade})`}
+      subtitle="Situação das anuidades do ano vigente."
+    >
+      {associadosPendentesQuery.isLoading ? (
+        <EstadoCarregando message="Carregando associados pendentes..." />
+      ) : associadosPendentesQuery.isError ? (
+        <EstadoErro
+          message="Não foi possível carregar os associados pendentes."
+          onRetry={associadosPendentesQuery.refetch}
+        />
+      ) : associadosPendentesQuery.data?.length ? (
+        <div className={styles.pendingAssociatesScroll}>
+          <Tabela caption={`Associados com pagamento pendente em ${anoAnuidade}`}>
+            <Cabecalho>
+              <Linha>
+                <CelulaCabecalho>Associado</CelulaCabecalho>
+                <CelulaCabecalho>Tipo</CelulaCabecalho>
+                <CelulaCabecalho>Contato</CelulaCabecalho>
+                <CelulaCabecalho>Titular responsável</CelulaCabecalho>
+                <CelulaCabecalho>Status</CelulaCabecalho>
+                <CelulaCabecalho numeric>Valor da anuidade</CelulaCabecalho>
+                <CelulaCabecalho numeric>Total pago</CelulaCabecalho>
+              </Linha>
+            </Cabecalho>
+            <Corpo>
+              {associadosPendentesQuery.data.map((associado) => (
+                <Linha key={associado.id}>
+                  <Celula>{associado.nome}</Celula>
+                  <Celula>
+                    {associado.tipo === "TITULAR" ? "Titular" : "Dependente"}
+                  </Celula>
+                  <Celula>{associado.numeroContato || "—"}</Celula>
+                  <Celula>{associado.titularNome || "—"}</Celula>
+                  <Celula>
+                    <Etiqueta variant="warning">Pendente</Etiqueta>
+                  </Celula>
+                  <Celula numeric>
+                    {associado.anuidade
+                      ? formatarMoeda(associado.anuidade.valor)
+                      : "—"}
+                  </Celula>
+                  <Celula numeric>
+                    {associado.anuidade
+                      ? formatarMoeda(associado.anuidade.totalPago)
+                      : "—"}
+                  </Celula>
+                </Linha>
+              ))}
+            </Corpo>
+          </Tabela>
+        </div>
+      ) : (
+        <EstadoVazio
+          title="Nenhum associado com pagamento pendente."
+          description={`Nenhuma anuidade pendente encontrada para ${anoAnuidade}.`}
+        />
+      )}
+    </SecaoCard>
+  );
+  const associadosPendentesGrid = (
+    <div className={styles.insightsGrid}>
+      <div className={styles.leftColumn}>{associadosPendentesSection}</div>
+    </div>
+  );
+
   return (
     <div className={styles.stack}>
-      <PageHeader subtitle="Indicadores consolidados e comparativo dos eventos" />
+      <PageHeader subtitle="Indicadores consolidados e comparativo dos eventos e reuniões" />
 
       <section className={styles.filters} aria-label="Filtros do relatório">
         <Entrada
@@ -144,26 +209,35 @@ export default function RelatorioGeralPage() {
         </Botao>
       </section>
 
-      {eventosQuery.isLoading ? (
-        <EstadoCarregando message="Carregando relatório geral..." />
-      ) : eventosQuery.isError ? (
-        <EstadoErro
-          message="Não foi possível carregar o relatório geral."
-          onRetry={eventosQuery.refetch}
-        />
+      {relatorioGeralQuery.isLoading ? (
+          <>
+              <EstadoCarregando message="Carregando relatório geral..." />
+              {associadosPendentesGrid}
+          </>
+      ) : relatorioGeralQuery.isError ? (
+          <>
+              <EstadoErro
+                  message="Não foi possível carregar o relatório geral."
+                  onRetry={relatorioGeralQuery.refetch}
+              />
+              {associadosPendentesGrid}
+          </>
       ) : events.length === 0 ? (
-        <EstadoVazio
-          title="Nenhum evento encontrado neste período."
-          description="Ajuste os filtros ou consulte todos os eventos."
-          icon="chart"
-          action={
-            hasFilters ? (
-              <Botao variant="secondary" onClick={clearFilters}>
-                Limpar filtros
-              </Botao>
-            ) : null
-          }
-        />
+        <>
+          <EstadoVazio
+            title="Nenhum evento encontrado neste período."
+            description="Ajuste os filtros ou consulte todos os eventos."
+            icon="chart"
+            action={
+              hasFilters ? (
+                <Botao variant="secondary" onClick={clearFilters}>
+                  Limpar filtros
+                </Botao>
+              ) : null
+            }
+          />
+          {associadosPendentesGrid}
+        </>
       ) : (
         <>
           <section className={styles.statsGrid} aria-label="Resumo consolidado">
@@ -182,25 +256,25 @@ export default function RelatorioGeralPage() {
               value={formatarNumero(totals.sales)}
             />
             <p className={styles.periodSummary}>
-              {formatarNumero(events.length)}{" "}
-              {events.length === 1 ? "evento" : "eventos"} ·{" "}
+              {formatarNumero(totalRegistros)}{" "}
+              {totalRegistros === 1 ? "registro" : "registros"} ·{" "}
               {periodoLabel(from, to)}
             </p>
           </section>
 
-          <SecaoCard title="Receita e custos por evento">
+          <SecaoCard title="Receita e custos por evento ou reunião">
             <div
               className={styles.chartScroll}
               role="img"
-              aria-label={`Receita e custos de ${chartEvents.length} eventos. Receita total ${formatarMoeda(totals.revenue)} e custos totais ${formatarMoeda(totals.costs)}.`}
+              aria-label={`Receita e custos de ${chartEvents.length} registros. Receita total ${formatarMoeda(totals.revenue)} e custos totais ${formatarMoeda(totals.costs)}.`}
             >
               <div className={styles.chart}>
                 {chartEvents.map((event) => {
-                  const revenue = Number(event.metrics?.revenue || 0);
-                  const costs = Number(event.metrics?.costs || 0);
-                  const profit = obterLucro(event);
+                  const revenue = event.receitaTotal;
+                  const costs = event.custoTotal;
+                  const profit = event.lucro;
                   return (
-                    <div className={styles.chartEvent} key={event.id}>
+                    <div className={styles.chartEvent} key={event.eventoId}>
                       <div className={styles.bars}>
                         <span
                           className={`${styles.bar} ${styles.revenueBar}`}
@@ -242,11 +316,11 @@ export default function RelatorioGeralPage() {
             </div>
           </SecaoCard>
 
-          <SecaoCard title="Comparativo de eventos">
-            <Tabela caption="Comparativo consolidado dos eventos">
+          <SecaoCard title="Comparativo de eventos e reuniões">
+            <Tabela caption="Comparativo consolidado dos eventos e reuniões">
               <Cabecalho>
                 <Linha>
-                  <CelulaCabecalho>Evento</CelulaCabecalho>
+                  <CelulaCabecalho>Registro</CelulaCabecalho>
                   <CelulaCabecalho>Data</CelulaCabecalho>
                   <CelulaCabecalho numeric>Vendas</CelulaCabecalho>
                   <CelulaCabecalho numeric>Receita</CelulaCabecalho>
@@ -259,7 +333,7 @@ export default function RelatorioGeralPage() {
                 {[...events]
                   .sort((a, b) => Date.parse(b.dataHoraInicio) - Date.parse(a.dataHoraInicio))
                   .map((event) => (
-                    <Linha key={event.id}>
+                    <Linha key={event.eventoId}>
                       <Celula>
                         <div className={styles.eventCell}>
                           <span className={styles.eventName}>{event.nome}</span>
@@ -270,29 +344,29 @@ export default function RelatorioGeralPage() {
                       </Celula>
                       <Celula>{formatarData(event.dataHoraInicio)}</Celula>
                       <Celula numeric>
-                        {formatarNumero(event.metrics?.sales)}
+                        {formatarNumero(event.quantidadeVendas)}
                       </Celula>
                       <Celula numeric>
-                        {formatarMoeda(event.metrics?.revenue)}
+                        {formatarMoeda(event.receitaTotal)}
                       </Celula>
                       <Celula numeric>
-                        {formatarMoeda(event.metrics?.costs)}
+                        {formatarMoeda(event.custoTotal)}
                       </Celula>
                       <Celula numeric>
                         <span
                           className={
-                            obterLucro(event) >= 0
+                            event.lucro >= 0
                               ? styles.positive
                               : styles.negative
                           }
                         >
-                          {formatarMoeda(obterLucro(event))}
+                          {formatarMoeda(event.lucro)}
                         </span>
                       </Celula>
                       <Celula>
                         <Botao
                           as={Link}
-                          to={`/eventos/${event.id}`}
+                          to={`/eventos/${event.eventoId}`}
                           variant="tertiary"
                           size="compact"
                         >
@@ -306,38 +380,43 @@ export default function RelatorioGeralPage() {
           </SecaoCard>
 
           <div className={styles.insightsGrid}>
-            <SecaoCard
-              title="Produtos mais vendidos"
-              subtitle="No período e tipos de evento selecionados"
-            >
-              {produtosQuery.isLoading ? (
-                <EstadoCarregando message="Carregando produtos..." />
-              ) : produtosQuery.isError ? (
-                <EstadoErro
-                  message="Não foi possível carregar os produtos mais vendidos."
-                  onRetry={produtosQuery.refetch}
-                />
-              ) : produtosQuery.data?.items.length ? (
-                <ol className={styles.productList}>
-                  {produtosQuery.data.items.map((product, index) => (
-                    <li className={styles.productItem} key={product.name}>
-                      <span className={styles.rank}>{index + 1}</span>
-                      <div className={styles.productDetails}>
-                        <span className={styles.productName}>{product.name}</span>
-                        <span className={styles.productMeta}>
-                          {formatarNumero(product.sold)} unidades ·{" "}
-                          {formatarMoeda(product.revenue)}
-                        </span>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              ) : (
-                <p className={styles.emptyText}>
-                  Nenhum produto vendido neste período.
-                </p>
-              )}
-            </SecaoCard>
+            <div className={styles.leftColumn}>
+              <SecaoCard
+                title="Produtos mais vendidos"
+                subtitle="No período e tipos de evento selecionados"
+              >
+                {produtosQuery.isLoading ? (
+                  <EstadoCarregando message="Carregando produtos..." />
+                ) : produtosQuery.isError ? (
+                  <EstadoErro
+                    message="Não foi possível carregar os produtos mais vendidos."
+                    onRetry={produtosQuery.refetch}
+                  />
+                ) : produtosQuery.data?.items.length ? (
+                  <ol className={styles.productList}>
+                    {produtosQuery.data.items.map((product, index) => (
+                      <li className={styles.productItem} key={product.name}>
+                        <span className={styles.rank}>{index + 1}</span>
+                        <div className={styles.productDetails}>
+                          <span className={styles.productName}>
+                            {product.name}
+                          </span>
+                          <span className={styles.productMeta}>
+                            {formatarNumero(product.sold)} unidades ·{" "}
+                            {formatarMoeda(product.revenue)}
+                          </span>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <p className={styles.emptyText}>
+                    Nenhum produto vendido neste período.
+                  </p>
+                )}
+              </SecaoCard>
+              {associadosPendentesSection}
+            </div>
 
             <div className={styles.rightColumn}>
               <SecaoCard

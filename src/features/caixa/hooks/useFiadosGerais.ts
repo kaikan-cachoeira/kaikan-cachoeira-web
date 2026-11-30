@@ -22,7 +22,7 @@ export function useFiadosGerais() {
         : (eventosQuery.data || []).map((evento) => evento.id).join(",") ||
           undefined,
       page,
-      pageSize: 8,
+      pageSize: 10,
     }),
     [search, status, eventIds, eventosQuery.data, page],
   );

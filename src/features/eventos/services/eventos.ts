@@ -55,7 +55,7 @@ export async function listarEventos(
       status: params.statuses,
       tipos: params.types,
       page: Math.max(0, (params.page || 1) - 1),
-      size: params.pageSize || 8,
+      size: params.pageSize || 10,
     },
   });
   return paraPaginado(data);
@@ -202,7 +202,7 @@ export async function obterCardapioEvento(
         categoria: params?.category || undefined,
         origem: params?.type || undefined,
         page: Math.max(0, (params?.page || 1) - 1),
-        size: params?.pageSize || 8,
+        size: params?.pageSize || 10,
       },
     }),
     api.get<string[]>(`/eventos/${id}/produtos/categorias`),

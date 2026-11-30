@@ -20,7 +20,7 @@ export function useFiados() {
     eventId: eventoQuery.data?.id,
     status: status || undefined,
     page,
-    pageSize: 6,
+    pageSize: 10,
   });
   const summary: ResumoCaixa = caixaQuery.data?.summary || {
     fichasVendidas: 0,

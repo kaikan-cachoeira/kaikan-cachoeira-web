@@ -32,7 +32,7 @@ export default function EventoVendasPage() {
       ) : null}
       <HistoricoVendasView
         eventId={idValido ? id : undefined}
-        pageSize={8}
+        pageSize={10}
       />
     </div>
   );

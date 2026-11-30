@@ -80,18 +80,18 @@ export default function ResumoVenda({
         </p>
       )}
 
-      <CampoMoeda
-        id="venda-valor-final"
-        className={styles.finalValue}
-        label="Valor final"
-        value={Number.isFinite(valorFinal) ? valorFinal : 0}
-        onChange={onValorFinalChange}
-        error={
-          valorFinalInvalido
-            ? `O valor final deve estar entre 0 e ${formatarMoeda(totalComDescontoDosItens)}.`
-            : undefined
-        }
-      />
+      <div className={styles.finalValue}>
+        <span>Valor final</span>
+        <CampoMoeda
+          value={Number.isFinite(valorFinal) ? valorFinal : 0}
+          onChange={onValorFinalChange}
+          error={
+            valorFinalInvalido
+              ? `O valor final deve estar entre 0 e ${formatarMoeda(totalComDescontoDosItens)}.`
+              : undefined
+          }
+        />
+      </div>
 
       <dl className={styles.totals}>
         <div>

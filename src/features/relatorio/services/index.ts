@@ -1,1 +1,5 @@
-export { listarProdutosMaisVendidos } from "./relatorio";
+export {
+  listarAssociadosPendentes,
+  listarProdutosMaisVendidos,
+  obterRelatorioGeral
+} from "./relatorio";
