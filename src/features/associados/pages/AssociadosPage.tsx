@@ -293,7 +293,13 @@ export default function AssociadosPage() {
                       const statusAnuidade = anuidade
                         ? STATUS_ANUIDADE[anuidade.status]
                         : null;
-                      const idade = calcularIdade(associado.dataNascimento);
+                      const dataNascimento = associado.dataNascimento ?? "";
+                      const idade = dataNascimento
+                        ? calcularIdade(dataNascimento)
+                        : null;
+                      const dataNascimentoFormatada = dataNascimento
+                        ? formatarDataNascimento(dataNascimento)
+                        : "Não informada";
                       const tipo = tipoAssociado(associado.tipo);
 
                       return (
@@ -324,7 +330,9 @@ export default function AssociadosPage() {
                                 <span className={styles.infoCompactaComIdade}>
                                   {tipo} ·{" "}
                                   <span className={styles.ageValue}>
-                                    {idade} anos
+                                    {idade === null
+                                      ? "N/A"
+                                      : `${idade} anos`}
                                   </span>{" "}
                                   ·{" "}
                                   <span className={styles.phone}>
@@ -338,9 +346,13 @@ export default function AssociadosPage() {
                             {formatarTelefone(associado.numeroContato)}
                           </Celula>
                           <Celula className={`${styles.hideAge} ${styles.ageCell}`}>
-                            <span>{idade} anos</span>
+                            <span>
+                              {idade === null
+                                ? "N/A"
+                                : `${idade} anos`}
+                            </span>
                             <span className={styles.secondary}>
-                              {formatarDataNascimento(associado.dataNascimento)}
+                              {dataNascimentoFormatada}
                             </span>
                           </Celula>
                           <Celula className={styles.hideType}>
