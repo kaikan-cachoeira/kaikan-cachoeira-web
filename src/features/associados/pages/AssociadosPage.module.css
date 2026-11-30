@@ -43,6 +43,8 @@
 }
 
 .ageCell {
+  width: 9rem;
+  max-width: 9rem;
   white-space: nowrap;
 }
 

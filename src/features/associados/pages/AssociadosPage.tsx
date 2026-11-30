@@ -299,7 +299,7 @@ export default function AssociadosPage() {
                         : null;
                       const dataNascimentoFormatada = dataNascimento
                         ? formatarDataNascimento(dataNascimento)
-                        : "Data de nascimento não informada";
+                        : "Não informada";
                       const tipo = tipoAssociado(associado.tipo);
 
                       return (
@@ -331,7 +331,7 @@ export default function AssociadosPage() {
                                   {tipo} ·{" "}
                                   <span className={styles.ageValue}>
                                     {idade === null
-                                      ? "Idade não informada"
+                                      ? "N/A"
                                       : `${idade} anos`}
                                   </span>{" "}
                                   ·{" "}
@@ -348,7 +348,7 @@ export default function AssociadosPage() {
                           <Celula className={`${styles.hideAge} ${styles.ageCell}`}>
                             <span>
                               {idade === null
-                                ? "Idade não informada"
+                                ? "N/A"
                                 : `${idade} anos`}
                             </span>
                             <span className={styles.secondary}>

@@ -112,7 +112,7 @@ describe("AssociadosPage", () => {
   it("não quebra quando um associado vem sem data de nascimento", () => {
     const html = renderToStaticMarkup(<AssociadosPage />);
 
-    expect(html).toContain("Data de nascimento não informada");
-    expect(html).toContain("Idade não informada");
+    expect(html).toContain("Não informada");
+    expect(html).toContain("N/A");
   });
 });
