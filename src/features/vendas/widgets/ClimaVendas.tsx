@@ -37,10 +37,15 @@ function ConteudoClimaVendas({ evento }: ClimaVendasProps) {
         <>
           {vendasQuery.isError ? (
             <EstadoErro message="Não foi possível carregar as vendas para comparar com o clima." />
-          ) : pontos ? (
+          ) : pontos === undefined ? (
+            <EstadoCarregando message="Carregando vendas por hora..." />
+          ) : pontos.length ? (
             <ClimaVendasGrafico pontos={pontos} />
           ) : (
-            <EstadoCarregando message="Carregando vendas por hora..." />
+            <EstadoVazio
+              title="Nenhum registro dentro do período do evento."
+              icon="cloud-rain"
+            />
           )}
           <div className={styles.summary} role="group" aria-label="Resumo climático do evento">
             {[

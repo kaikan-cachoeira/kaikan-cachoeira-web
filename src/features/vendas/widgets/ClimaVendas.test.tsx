@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ClimaEventoResponse, Evento } from "@/features/eventos";
 import { PermissoesProvider } from "@/shared/permissoes/PermissoesProvider";
+import type { PontoClimaVendas } from "../domain/climaVendas";
 import { useClimaVendas } from "../hooks/useClimaVendas";
 import ClimaVendas from "./ClimaVendas";
 
@@ -30,11 +31,18 @@ function preparar({
   carregando = false,
   erroClima = false,
   erroVendas = false,
+  pontos = [{ dataHora: "2026-11-21T17:00:00.000Z", quantidadeVendas: 2, clima: dados.itens[0] }],
+}: {
+  clima?: ClimaEventoResponse;
+  carregando?: boolean;
+  erroClima?: boolean;
+  erroVendas?: boolean;
+  pontos?: PontoClimaVendas[];
 } = {}) {
   vi.mocked(useClimaVendas).mockReturnValue({
     climaQuery: { data: carregando ? undefined : clima, isError: erroClima },
     vendasQuery: { isError: erroVendas },
-    pontos: [{ dataHora: "2026-11-21T17:00:00.000Z", quantidadeVendas: 2, clima: dados.itens[0] }],
+    pontos,
   } as ReturnType<typeof useClimaVendas>);
 }
 
@@ -97,5 +105,12 @@ describe("seção Clima x Vendas", () => {
     expect(html).toContain("Não foi possível carregar as vendas para comparar com o clima.");
     expect(html).toContain("Temperatura média");
     expect(html).toContain("24 °C");
+  });
+
+  it("avisa quando nada está dentro do período do evento", () => {
+    preparar({ pontos: [] });
+    const html = renderizar();
+    expect(html).toContain("Nenhum registro dentro do período do evento.");
+    expect(html).not.toContain("Temperatura prevista (°C)");
   });
 });

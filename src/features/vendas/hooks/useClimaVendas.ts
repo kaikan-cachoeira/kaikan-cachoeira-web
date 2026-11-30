@@ -4,7 +4,10 @@ import { useClimaEventoQuery, type Evento } from "@/features/eventos";
 import { PERMISSOES, temPermissao } from "@/shared/permissoes/permissoes";
 import { usePermissoes } from "@/shared/permissoes/usePermissoes";
 import { comporChave, queryKeys } from "@/shared/query/keys";
-import { cruzarClimaEVendasPorHora } from "../domain/climaVendas";
+import {
+  cruzarClimaEVendasPorHora,
+  type JanelaClimaVendas,
+} from "../domain/climaVendas";
 import { listarTodasVendasEvento } from "../services/vendas";
 
 export function useClimaVendas(evento?: Evento | null) {
@@ -15,6 +18,13 @@ export function useClimaVendas(evento?: Evento | null) {
   const idValido = typeof id === "number" && Number.isSafeInteger(id) && id > 0;
   const habilitado =
     idValido && evento?.tipoEvento === "EVENTO" && podeVerClima;
+
+  const inicioEvento = evento?.dataHoraInicio;
+  const fimEvento = evento?.dataHoraEncerramento;
+  const janela = useMemo<JanelaClimaVendas | undefined>(() => {
+    if (!inicioEvento && !fimEvento) return undefined;
+    return { inicio: inicioEvento, fim: fimEvento };
+  }, [inicioEvento, fimEvento]);
 
   const emAndamento = evento?.status.codigo === "EM_ANDAMENTO";
   const climaQuery = useClimaEventoQuery(id, habilitado, emAndamento);
@@ -36,8 +46,16 @@ export function useClimaVendas(evento?: Evento | null) {
       id as number,
       climaQuery.data.itens,
       vendasQuery.data,
+      janela,
     );
-  }, [habilitado, id, climaQuery.data, vendasQuery.data, vendasQuery.isSuccess]);
+  }, [
+    habilitado,
+    id,
+    climaQuery.data,
+    vendasQuery.data,
+    vendasQuery.isSuccess,
+    janela,
+  ]);
 
   return { climaQuery, vendasQuery, pontos };
 }

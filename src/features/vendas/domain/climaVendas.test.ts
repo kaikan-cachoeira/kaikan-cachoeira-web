@@ -198,3 +198,90 @@ describe("cruzamento entre clima e vendas por hora", () => {
     expect(registro.criadoEm).toBe("2026-11-21T17:10:00Z");
   });
 });
+
+describe("recorte pelo período do evento", () => {
+  // Evento de 31/10 18:00 a 23:59 (America/Sao_Paulo).
+  const janela = {
+    inicio: "2026-10-31T21:00:00Z",
+    fim: "2026-11-01T02:59:00Z",
+  };
+
+  it("ignora vendas registradas fora do período do evento", () => {
+    const pontos = cruzarClimaEVendasPorHora(
+      1,
+      [clima("2026-10-31T21:00:00Z")],
+      [
+        venda(1, "2026-10-26T05:27:13Z"),
+        venda(2, "2026-11-16T02:34:52Z"),
+        venda(3, "2026-11-29T06:32:16Z"),
+        venda(4, "2026-10-31T22:10:00Z"),
+      ],
+      janela,
+    );
+
+    expect(pontos.map((ponto) => ponto.quantidadeVendas)).toEqual([0, 1]);
+    expect(pontos[0].dataHora).toBe("2026-10-31T21:00:00.000Z");
+    expect(pontos[1].dataHora).toBe("2026-10-31T22:00:00.000Z");
+  });
+
+  it("ignora leituras de clima fora do período do evento", () => {
+    const pontos = cruzarClimaEVendasPorHora(
+      1,
+      [
+        clima("2026-10-26T05:00:00Z"),
+        clima("2026-10-31T21:00:00Z"),
+        clima("2026-11-29T06:00:00Z"),
+      ],
+      [],
+      janela,
+    );
+
+    expect(pontos.map((ponto) => ponto.dataHora)).toEqual([
+      "2026-10-31T21:00:00.000Z",
+    ]);
+  });
+
+  it("mantém a hora de encerramento e descarta a hora seguinte", () => {
+    const pontos = cruzarClimaEVendasPorHora(
+      1,
+      [clima("2026-10-31T21:00:00Z")],
+      [
+        venda(1, "2026-11-01T02:30:00Z"),
+        venda(2, "2026-11-01T03:10:00Z"),
+      ],
+      janela,
+    );
+
+    expect(pontos[pontos.length - 1]).toEqual({
+      dataHora: "2026-11-01T02:00:00.000Z",
+      quantidadeVendas: 1,
+      clima: null,
+    });
+    expect(pontos.some((ponto) => ponto.dataHora === "2026-11-01T03:00:00.000Z")).toBe(
+      false,
+    );
+  });
+
+  it("retorna vazio quando nenhum registro está dentro do período", () => {
+    expect(
+      cruzarClimaEVendasPorHora(
+        1,
+        [clima("2026-10-26T05:00:00Z")],
+        [venda(1, "2026-11-29T06:32:16Z")],
+        janela,
+      ),
+    ).toEqual([]);
+  });
+
+  it("não recorta quando os limites são ausentes ou inválidos", () => {
+    const pontos = cruzarClimaEVendasPorHora(
+      1,
+      [clima("2026-10-31T21:00:00Z")],
+      [venda(1, "2026-11-01T03:10:00Z")],
+      { inicio: "", fim: "inválido" },
+    );
+
+    expect(pontos).toHaveLength(7);
+    expect(pontos[pontos.length - 1].quantidadeVendas).toBe(1);
+  });
+});
