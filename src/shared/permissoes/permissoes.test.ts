@@ -18,9 +18,10 @@ describe("temPermissao", () => {
     expect(temPermissao([], PERMISSOES.eventosMenu)).toBe(false);
   });
 
-  it("mantém o catálogo alinhado às dez autoridades do backend", () => {
-    expect(Object.values(PERMISSOES)).toHaveLength(10);
+  it("mantém o catálogo alinhado às autoridades do backend", () => {
+    expect(Object.values(PERMISSOES)).toHaveLength(12);
     expect(Object.values(PERMISSOES)).toContain("EVENTOS_MENU");
     expect(Object.values(PERMISSOES)).toContain("DASHBOARD_MENU");
+    expect(Object.values(PERMISSOES)).toContain("ASSOCIADOS_MENU");
   });
 });

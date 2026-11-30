@@ -22,3 +22,7 @@ export interface RedefinirSenhaPayload {
   token?: string;
   novaSenha: string;
 }
+
+export interface RedefinirEmailPayload {
+  token?: string;
+}

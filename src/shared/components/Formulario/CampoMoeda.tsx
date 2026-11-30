@@ -4,6 +4,13 @@ import { descricaoPor, Campo } from "./Campo";
 import { formatarEntradaMoeda, converterMoeda } from "@/shared/lib/formatacao";
 import styles from "./Formulario.module.css";
 
+function formatarDigitacaoPorCentavos(valor: string): string {
+  const digitos = valor.replace(/\D/g, "");
+  if (!digitos) return "";
+  const numero = Number(digitos) / 100;
+  return formatarEntradaMoeda(numero);
+}
+
 export interface CampoMoedaProps {
   id?: string;
   label?: ReactNode;
@@ -72,7 +79,7 @@ const CampoMoeda = forwardRef<HTMLInputElement, CampoMoedaProps>(
             id={fieldId}
             name={name}
             type="text"
-            inputMode="decimal"
+            inputMode="numeric"
             className={`${styles.control} ${styles.currencyControl}`}
             value={display}
             disabled={disabled}
@@ -80,9 +87,9 @@ const CampoMoeda = forwardRef<HTMLInputElement, CampoMoedaProps>(
             aria-describedby={descricaoPor(fieldId, hint, error)}
             onFocus={() => setFocused(true)}
             onChange={(event) => {
-              const raw = event.target.value;
-              setDisplay(raw);
-              onChange?.(converterMoeda(raw));
+              const mascarado = formatarDigitacaoPorCentavos(event.target.value);
+              setDisplay(mascarado);
+              onChange?.(converterMoeda(mascarado));
             }}
             onBlur={(event) => {
               setFocused(false);

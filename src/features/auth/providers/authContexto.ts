@@ -7,6 +7,7 @@ export interface AutenticacaoContextoValor {
   sessaoExpirada: boolean;
   entrar: (credenciais: Credenciais) => Promise<Sessao>;
   sair: () => void;
+  atualizarUsuario: (alteracoes: Partial<Usuario>) => void;
 }
 
 export const AutenticacaoContexto =

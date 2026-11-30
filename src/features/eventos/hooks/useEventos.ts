@@ -335,7 +335,7 @@ export function useEventos() {
     () => ({
       search,
       page,
-      pageSize: 8,
+      pageSize: 10,
       statuses: statuses.length ? statuses.join(",") : undefined,
       types: types.length ? types.join(",") : undefined,
       from: from || undefined,

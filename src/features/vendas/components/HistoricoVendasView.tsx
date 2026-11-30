@@ -41,7 +41,7 @@ interface HistoricoVendasViewProps {
 
 export default function HistoricoVendasView({
   eventId,
-  pageSize = 8,
+  pageSize = 10,
   className = "",
 }: HistoricoVendasViewProps) {
   const {

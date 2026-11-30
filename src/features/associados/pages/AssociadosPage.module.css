@@ -1,0 +1,279 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+}
+
+.yearSelect {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--espaco-8);
+}
+
+.yearSelect > label {
+  white-space: nowrap;
+}
+
+.yearSelect > div {
+  width: 120px;
+}
+
+.yearSelect select {
+  min-height: 36px;
+  padding: 6px var(--espaco-8);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-16);
+  color: var(--texto-suave);
+  font-size: var(--texto-auxiliar);
+}
+
+.summary strong {
+  color: var(--texto);
+}
+
+.contactCell {
+  white-space: nowrap;
+}
+
+.ageCell {
+  white-space: nowrap;
+}
+
+.ageValue,
+.phone {
+  white-space: nowrap;
+}
+
+.tabelaContainer {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+}
+
+table.tabela {
+  min-width: 0;
+  width: 100%;
+}
+
+.tabela .valueCell {
+  white-space: normal;
+}
+
+.tabela .money {
+  white-space: nowrap;
+}
+
+.associateCell {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-12);
+  min-width: 0;
+}
+
+.associateDetails {
+  min-width: 0;
+}
+
+.avatar {
+  display: inline-flex;
+  flex: 0 0 40px;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--vinho-suave);
+  color: var(--vinho-escuro);
+  font-size: var(--texto-auxiliar);
+  font-weight: 600;
+}
+
+.memberName {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.secondary {
+  display: block;
+  margin-top: var(--espaco-4);
+  color: var(--texto-suave);
+  font-size: calc(var(--texto-auxiliar) * 0.9);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.infoCompacta,
+.mobileLabel {
+  display: none;
+}
+
+.actionsCell {
+  width: 1%;
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espaco-8);
+}
+
+@container (max-width: 1080px) {
+  table.tabela th,
+  table.tabela td {
+    padding-right: var(--espaco-12);
+    padding-left: var(--espaco-12);
+  }
+}
+
+@container (width < 1080px) {
+  .associateCell {
+    flex-wrap: wrap;
+  }
+
+  .actionsCell {
+    min-width: 110px;
+  }
+
+  .actions > button {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    padding-right: var(--espaco-4);
+    padding-left: var(--espaco-4);
+    font-size: calc(var(--texto-auxiliar) * 0.7);
+  }
+
+  .actions > button > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .hideContact,
+  .hideType {
+    display: none;
+  }
+
+  .infoCompacta {
+    flex: 1 0 100%;
+    display: block;
+    color: var(--texto-suave);
+    font-size: calc(var(--texto-auxiliar) * 0.9);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .annualTag {
+    padding-right: var(--espaco-8);
+    padding-left: var(--espaco-8);
+  }
+
+  .infoCompactaComIdade {
+    display: none;
+  }
+}
+
+@container (width < 720px) {
+  .tabela thead tr,
+  .tabela tbody tr {
+    display: grid;
+    grid-template-columns:
+      minmax(110px, 1.2fr) minmax(192px, 2fr) minmax(100px, 1fr) 110px;
+  }
+
+  .hideAge {
+    display: none;
+  }
+
+  .annualTag {
+    padding-right: var(--espaco-4);
+    padding-left: var(--espaco-4);
+  }
+
+  .infoCompactaSemIdade {
+    display: none;
+  }
+
+  .infoCompactaComIdade {
+    display: inline;
+  }
+}
+
+@container (width < 520px) {
+  .tabela thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .tabela tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--espaco-12);
+    border-bottom: 1px solid var(--borda);
+  }
+
+  .tabela tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  table.tabela td {
+    display: block;
+    min-width: 0;
+    padding: var(--espaco-8) 0;
+    border-bottom: 0;
+  }
+
+  .mobileLabel {
+    display: block;
+    margin-bottom: var(--espaco-4);
+    color: var(--texto-suave);
+    font-size: calc(var(--texto-auxiliar) * 0.9);
+    font-weight: 600;
+  }
+
+  .tabela .valueCell {
+    text-align: left;
+  }
+
+  .actionsCell {
+    width: auto;
+  }
+
+  .actions {
+    justify-content: flex-start;
+  }
+
+  .actions > button {
+    max-width: none;
+    padding-right: var(--espaco-12);
+    padding-left: var(--espaco-12);
+    font-size: var(--texto-auxiliar);
+  }
+}
+
+@media (max-width: 720px) {
+  .summary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .yearSelect {
+    width: auto;
+  }
+}

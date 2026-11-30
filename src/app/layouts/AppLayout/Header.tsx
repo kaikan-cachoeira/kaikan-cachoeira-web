@@ -6,11 +6,12 @@ import styles from "./Header.module.css";
 
 const TITLES = [
   { pattern: /^\/inicio/, title: "Início" },
+  { pattern: /^\/associados/, title: "Associados" },
   { pattern: /^\/estoque/, title: "Estoque" },
   { pattern: /^\/doacoes/, title: "Doações" },
   { pattern: /^\/eventos/, title: "Eventos" },
-  { pattern: /^\/registro-vendas/, title: "Registro de vendas" },
-  { pattern: /^\/caixa/, title: "Caixa" },
+  { pattern: /^\/registro-vendas/, title: "Registrar vendas" },
+  { pattern: /^\/caixa/, title: "Caixa de fichas" },
   { pattern: /^\/relatorio-geral/, title: "Relatório geral" },
   { pattern: /^\/em-definicao/, title: "Em definição" },
   { pattern: /^\/perfil/, title: "Meu perfil" },

@@ -1,0 +1,15 @@
+export type {
+  AnuidadeAssociado,
+  Associado,
+  ConfiguracaoAnuidade,
+  GerarAnuidadePayload,
+  HistoricoPagamentos,
+  PagamentoAnuidade,
+  ParametrosAssociados,
+  RespostaAssociados,
+  RegistrarPagamentoPayload,
+  SalvarAssociadoPayload,
+  SalvarConfiguracaoAnuidadePayload,
+  StatusAnuidade,
+  TipoAssociado,
+} from "./associados";

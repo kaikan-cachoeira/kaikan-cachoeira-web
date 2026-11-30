@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   definirRenovadorDeToken,
   definirToken,
 } from "@/shared/api/cliente";
 import { removerChave, salvarJSON } from "@/shared/lib/armazenamentoLocal";
 import { PermissoesProvider } from "@/shared/permissoes/PermissoesProvider";
-import type { Credenciais, Sessao } from "../models";
+import type { Credenciais, Sessao, Usuario } from "../models";
 import {
   entrar as entrarNaApi,
   renovarTokens,
@@ -31,6 +31,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return inicial;
   });
   const [sessaoExpirada, setSessaoExpirada] = useState(false);
+  const sessaoRef = useRef(sessao);
+
+  useEffect(() => {
+    sessaoRef.current = sessao;
+  }, [sessao]);
 
   useEffect(() => {
     const aoAlterarArmazenamento = (event: StorageEvent) => {
@@ -86,6 +91,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
     encerrarSessao("manual");
   }, [encerrarSessao, sessao]);
 
+  const atualizarUsuario = useCallback((alteracoes: Partial<Usuario>) => {
+    const atual = sessaoRef.current;
+    if (!atual) return;
+
+    const atualizada: Sessao = {
+      ...atual,
+      usuario: { ...atual.usuario, ...alteracoes },
+    };
+
+    sessaoRef.current = atualizada;
+    salvarJSON(CHAVE_SESSAO, atualizada);
+    setSessao(atualizada);
+  }, []);
+
   const valor = useMemo(
     () => ({
       usuario: sessao?.usuario || null,
@@ -93,8 +112,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       sessaoExpirada,
       entrar,
       sair,
+      atualizarUsuario,
     }),
-    [sessao, sessaoExpirada, entrar, sair],
+    [sessao, sessaoExpirada, entrar, sair, atualizarUsuario],
   );
 
   const permissoes = useMemo(
