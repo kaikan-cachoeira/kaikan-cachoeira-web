@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { createPortal } from "react-dom";
+import { useEffect, useRef, useState } from "react";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import BarraPesquisa from "@/shared/components/BarraPesquisa/BarraPesquisa";
 import PainelFiltros from "@/shared/components/Filtros/PainelFiltros";
@@ -6,6 +7,7 @@ import Selecao from "@/shared/components/Formulario/Selecao";
 import Entrada from "@/shared/components/Formulario/Entrada";
 import Botao from "@/shared/components/Botao/Botao";
 import Etiqueta from "@/shared/components/Etiqueta/Etiqueta";
+import Icone from "@/shared/components/Icone/Icone";
 import Paginacao from "@/shared/components/Paginacao/Paginacao";
 import ConfirmacaoDialog from "@/shared/components/ConfirmacaoDialog/ConfirmacaoDialog";
 import {
@@ -114,6 +116,14 @@ export default function AssociadosPage() {
   const { excluirAssociado } = useAssociadoMutations();
   const [associadoParaExcluir, setAssociadoParaExcluir] =
     useState<Associado | null>(null);
+  const [actionsMenu, setActionsMenu] = useState<{
+    associado: Associado;
+    top: number;
+    left: number;
+  } | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const menuAssociadoRef = useRef<Associado | null>(null);
 
   const { data, isLoading, isError, refetch } = associadosQuery;
 
@@ -172,6 +182,100 @@ export default function AssociadosPage() {
         : undefined,
     );
   }
+
+  function closeActionsMenu(returnFocus = false) {
+    setActionsMenu(null);
+    menuAssociadoRef.current = null;
+    if (returnFocus) triggerRef.current?.focus();
+  }
+
+  function toggleActionsMenu(
+    associado: Associado,
+    trigger: HTMLButtonElement,
+  ) {
+    if (actionsMenu?.associado.id === associado.id) {
+      closeActionsMenu();
+      return;
+    }
+
+    const rect = trigger.getBoundingClientRect();
+    const width = 280;
+    const height = associado.tipo === "TITULAR" && configuracaoSelecionada ? 192 : 96;
+    const left = Math.max(
+      8,
+      Math.min(rect.right - width, window.innerWidth - width - 8),
+    );
+    let top = rect.bottom + 4;
+    if (top + height > window.innerHeight - 8) {
+      top = Math.max(8, rect.top - height - 4);
+    }
+
+    triggerRef.current = trigger;
+    menuAssociadoRef.current = associado;
+    setActionsMenu({ associado, top, left });
+  }
+
+  const activeMenuAssociadoId = actionsMenu?.associado.id;
+
+  useEffect(() => {
+    if (!activeMenuAssociadoId) return undefined;
+
+    function handlePointerDown(event: PointerEvent) {
+      const target = event.target as Node;
+      if (
+        !menuRef.current?.contains(target) &&
+        !triggerRef.current?.contains(target)
+      ) {
+        closeActionsMenu();
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeActionsMenu(true);
+      }
+    }
+
+    function updatePosition() {
+      const associado = menuAssociadoRef.current;
+      const trigger = triggerRef.current;
+      if (!associado || !trigger) return;
+
+      const rect = trigger.getBoundingClientRect();
+      const width = 280;
+      const height = associado.tipo === "TITULAR" && configuracaoSelecionada ? 192 : 96;
+      const left = Math.max(
+        8,
+        Math.min(rect.right - width, window.innerWidth - width - 8),
+      );
+      let top = rect.bottom + 4;
+      if (top + height > window.innerHeight - 8) {
+        top = Math.max(8, rect.top - height - 4);
+      }
+
+      setActionsMenu({ associado, top, left });
+    }
+
+    const focusFrame = window.requestAnimationFrame(() => {
+      menuRef.current
+        ?.querySelector<HTMLButtonElement>("[role='menuitem']")
+        ?.focus();
+    });
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+    };
+  }, [activeMenuAssociadoId, configuracaoSelecionada]);
 
   return (
     <div className={styles.stack}>
@@ -394,74 +498,24 @@ export default function AssociadosPage() {
                             )}
                           </Celula>
                           <Celula className={styles.actionsCell}>
-                            <div className={styles.actions}>
-                              <Botao
-                                variant="secondary"
-                                size="compact"
-                                iconLeft="edit"
-                                aria-label={`Editar ${associado.nome}`}
-                                onClick={() => abrirEditar(associado)}
-                              >
-                                Editar
-                              </Botao>
-                              {associado.tipo === "TITULAR" &&
-                              configuracaoSelecionada ? (
-                                anuidade ? (
-                                  <>
-                                    <Botao
-                                      variant="tertiary"
-                                      size="compact"
-                                      aria-label={`Ver pagamentos de ${associado.nome}`}
-                                      onClick={() =>
-                                        abrirHistoricoPagamentos(associado)
-                                      }
-                                    >
-                                      Ver pagamentos
-                                    </Botao>
-                                    {anuidade.status === "PENDENTE" ? (
-                                      <Botao
-                                        size="compact"
-                                        aria-label={`Pagar anuidade de ${associado.nome}`}
-                                        onClick={() =>
-                                          abrirPagamento(associado)
-                                        }
-                                      >
-                                        Pagar
-                                      </Botao>
-                                    ) : null}
-                                  </>
-                                ) : (
-                                  <Botao
-                                    variant="secondary"
-                                    size="compact"
-                                    iconLeft="circle-plus"
-                                    aria-label={`Gerar anuidade de ${associado.nome}`}
-                                    loading={
-                                      gerarAnuidade.isPending &&
-                                      gerarAnuidade.variables?.associadoId ===
-                                        associado.id
-                                    }
-                                    disabled={gerarAnuidade.isPending}
-                                    onClick={() =>
-                                      void gerarAnuidadeDoAssociado(associado)
-                                    }
-                                  >
-                                    Gerar anuidade
-                                  </Botao>
-                                )
-                              ) : null}
-                              <Botao
-                                variant="danger"
-                                size="compact"
-                                iconLeft="trash"
-                                aria-label={`Excluir ${associado.nome}`}
-                                onClick={() =>
-                                  setAssociadoParaExcluir(associado)
-                                }
-                              >
-                                Excluir
-                              </Botao>
-                            </div>
+                            <button
+                              type="button"
+                              className={styles.moreButton}
+                              id={`menu-trigger-associado-${associado.id}`}
+                              aria-label={`Mais opções de ${associado.nome}`}
+                              aria-haspopup="menu"
+                              aria-expanded={actionsMenu?.associado.id === associado.id}
+                              aria-controls={
+                                actionsMenu?.associado.id === associado.id
+                                  ? `menu-associado-${associado.id}`
+                                  : undefined
+                              }
+                              onClick={(event) =>
+                                toggleActionsMenu(associado, event.currentTarget)
+                              }
+                            >
+                              <Icone name="more-vertical" size={20} />
+                            </button>
                           </Celula>
                         </Linha>
                       );
@@ -561,6 +615,87 @@ export default function AssociadosPage() {
           }}
         />
       ) : null}
+
+      {actionsMenu
+        ? createPortal(
+            <div
+              ref={menuRef}
+              id={`menu-associado-${actionsMenu.associado.id}`}
+              className={styles.actionsMenu}
+              role="menu"
+              aria-labelledby={`menu-trigger-associado-${actionsMenu.associado.id}`}
+              style={{ top: actionsMenu.top, left: actionsMenu.left }}
+            >
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  abrirEditar(actionsMenu.associado);
+                  closeActionsMenu();
+                }}
+              >
+                <Icone name="edit" size={32} />
+                Editar associado
+              </button>
+              {actionsMenu.associado.tipo === "TITULAR" ? (
+                actionsMenu.associado.anuidade ? (
+                  <>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        abrirHistoricoPagamentos(actionsMenu.associado);
+                        closeActionsMenu();
+                      }}
+                    >
+                      <Icone name="ticket" size={32} />
+                      Ver pagamentos
+                    </button>
+                    {actionsMenu.associado.anuidade.status === "PENDENTE" ? (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          abrirPagamento(actionsMenu.associado);
+                          closeActionsMenu();
+                        }}
+                      >
+                        <Icone name="cash" size={32} />
+                        Pagar anuidade
+                      </button>
+                    ) : null}
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={!configuracaoSelecionada || gerarAnuidade.isPending}
+                    onClick={() => {
+                      void gerarAnuidadeDoAssociado(actionsMenu.associado);
+                      closeActionsMenu();
+                    }}
+                  >
+                    <Icone name="circle-plus" size={32} />
+                    Gerar anuidade
+                  </button>
+                )
+              ) : null}
+              <button
+                type="button"
+                role="menuitem"
+                className={styles.dangerMenuItem}
+                onClick={() => {
+                  setAssociadoParaExcluir(actionsMenu.associado);
+                  closeActionsMenu();
+                }}
+              >
+                <Icone name="trash" size={32} />
+                Excluir associado
+              </button>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }
