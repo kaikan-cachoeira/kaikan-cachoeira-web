@@ -10,7 +10,7 @@ import { renovarSessao } from "./renovacaoSessao";
 
 const USUARIO: Usuario = {
   nome: "Administrador",
-  email: "admin@kaikan.local",
+  email: "admin@kaikancachoeira.com",
   cargo: "ADMINISTRADOR",
   permissoes: [],
 };
