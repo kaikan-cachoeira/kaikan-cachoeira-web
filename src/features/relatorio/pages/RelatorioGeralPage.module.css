@@ -70,11 +70,11 @@
 }
 
 .revenueBar {
-  background: var(--vinho);
+  background: var(--cor-sucesso);
 }
 
 .costBar {
-  background: var(--cor-aviso);
+  background: var(--cor-erro);
 }
 
 .chartName {
@@ -126,11 +126,11 @@
 }
 
 .revenueKey {
-  background: var(--vinho);
+  background: var(--cor-sucesso);
 }
 
 .costKey {
-  background: var(--cor-aviso);
+  background: var(--cor-erro);
 }
 
 .eventCell {
