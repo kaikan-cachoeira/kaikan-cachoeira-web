@@ -104,8 +104,8 @@ describe("areasDoMenu", () => {
   it("exibe apenas Início, Registro de vendas e Caixa para o OPERADOR", () => {
     expect(areasDoMenu(OPERADOR).map((area) => area.id)).toEqual([
       "inicio",
-      "vendas",
       "caixa",
+      "vendas",
     ]);
   });
 

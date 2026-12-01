@@ -4,8 +4,8 @@ import Botao from "@/shared/components/Botao/Botao";
 import Icone from "@/shared/components/Icone/Icone";
 import Etiqueta from "@/shared/components/Etiqueta/Etiqueta";
 import { EstadoCarregando, EstadoErro } from "@/shared/components/Estado/Estado";
-import { varianteStatus, type Evento } from "@/features/eventos";
-import { formatarData, formatarHora } from "@/shared/lib/formatacao";
+import { varianteStatus } from "@/features/eventos";
+import { formatarPeriodo } from "@/shared/lib/formatacao";
 import Permissao from "@/shared/permissoes/Permissao";
 import {
   PERMISSOES,
@@ -62,12 +62,6 @@ const ATALHOS: Atalho[] = [
   },
 ];
 
-function periodoDoEvento(evento: Evento) {
-  return `${formatarData(evento.dataHoraInicio)} ${formatarHora(evento.dataHoraInicio)} – ${formatarData(
-    evento.dataHoraEncerramento,
-  )} ${formatarHora(evento.dataHoraEncerramento)}`;
-}
-
 export default function HomePage() {
   const navigate = useNavigate();
   const permissoes = usePermissoes();
@@ -93,7 +87,12 @@ export default function HomePage() {
               <div>
                 <p className={styles.eyebrow}>Evento em andamento</p>
                 <h2 className={styles.eventName}>{evento.nome}</h2>
-                <p className={styles.eventPeriod}>{periodoDoEvento(evento)}</p>
+                <p className={styles.eventPeriod}>
+                  {formatarPeriodo(
+                    evento.dataHoraInicio,
+                    evento.dataHoraEncerramento,
+                  )}
+                </p>
               </div>
               <Etiqueta variant={varianteStatus(evento.status.codigo)} dot>
                 {evento.status.descricao}

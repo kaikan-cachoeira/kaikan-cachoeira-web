@@ -5,21 +5,6 @@ const moeda = new Intl.NumberFormat("pt-BR", {
 
 const numero = new Intl.NumberFormat("pt-BR");
 
-const MESES = [
-  "janeiro",
-  "fevereiro",
-  "março",
-  "abril",
-  "maio",
-  "junho",
-  "julho",
-  "agosto",
-  "setembro",
-  "outubro",
-  "novembro",
-  "dezembro",
-];
-
 export function formatarMoeda(value: unknown): string {
   return moeda.format(Number(value) || 0);
 }
@@ -103,16 +88,10 @@ export function formatarPeriodo(start: unknown, end: unknown): string {
   const inicio = paraData(start);
   const fim = paraData(end);
   if (!inicio) return "—";
-  if (!fim) return formatarData(inicio);
-  const mesmoMes =
-    inicio.getMonth() === fim.getMonth() &&
-    inicio.getFullYear() === fim.getFullYear();
-  if (mesmoMes) {
-    return `${inicio.getDate()}–${fim.getDate()} de ${
-      MESES[inicio.getMonth()]
-    } de ${inicio.getFullYear()}`;
-  }
-  return `${formatarData(inicio)} – ${formatarData(fim)}`;
+  if (!fim) return formatarDataHora(inicio);
+  return `${formatarData(inicio)} ${formatarHora(inicio)} – ${formatarData(
+    fim,
+  )} ${formatarHora(fim)}`;
 }
 
 export function paraEntradaData(value: unknown): string {

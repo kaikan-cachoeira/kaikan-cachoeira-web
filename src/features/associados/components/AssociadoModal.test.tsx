@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AssociadoModal from "./AssociadoModal";
@@ -9,7 +10,7 @@ const { registerMock, useFormMock, controllerMock } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/shared/components/Modal/Modal", () => ({
-  default: ({ children, footer }: { children?: unknown; footer?: unknown }) => (
+  default: ({ children, footer }: { children?: ReactNode; footer?: ReactNode }) => (
     <div>
       <div>{children}</div>
       <div>{footer}</div>
@@ -18,7 +19,7 @@ vi.mock("@/shared/components/Modal/Modal", () => ({
 }));
 
 vi.mock("@/shared/components/Botao/Botao", () => ({
-  default: ({ children }: { children?: unknown }) => <button>{children}</button>,
+  default: ({ children }: { children?: ReactNode }) => <button>{children}</button>,
 }));
 
 vi.mock("@/shared/components/Formulario/Entrada", () => ({

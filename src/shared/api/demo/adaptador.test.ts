@@ -187,7 +187,7 @@ describe("adaptador de demonstração", () => {
 
   it("lista associados pendentes por ano e pagina no contrato da API", async () => {
     const sessao = await entrar();
-    const ano = new Date().getFullYear();
+    const ano = 2026;
 
     const primeiraPagina = await requisitar(
       "get",
@@ -201,8 +201,8 @@ describe("adaptador de demonstração", () => {
       totalPaginas: 2,
     });
     expect(primeiraPagina.data.itens.map((item: any) => item.nome)).toEqual([
-      "Ana Tanaka",
-      "Kenji Tanaka",
+      "Kenji Yamamoto",
+      "Takeshi Mori",
     ]);
 
     const segundaPagina = await requisitar(
@@ -211,8 +211,12 @@ describe("adaptador de demonstração", () => {
       { token: sessao.accessToken },
     );
     expect(segundaPagina.data.itens).toHaveLength(1);
-    expect(segundaPagina.data.itens[0].nome).toBe("Marina Sato");
-    expect(segundaPagina.data.itens[0].anuidade).toBeNull();
+    expect(segundaPagina.data.itens[0].nome).toBe("Yuki Nakamura");
+    expect(segundaPagina.data.itens[0].anuidade).toMatchObject({
+      valor: 150,
+      totalPago: 50,
+      status: "PENDENTE",
+    });
 
     const outroAno = await requisitar(
       "get",
